@@ -9,9 +9,12 @@ class SessionsController < ApplicationController
   def new; end
 
   def create
-    @user = User.new(login_params)
-    if load_user && authenticate_user
-      handle_successful_login
+    @user = User.new(email: login_params[:email])
+    return handle_failed_login(@user.errors.full_messages.to_sentence) unless credentials_present?
+
+    user = find_user_by_email
+    if user&.authenticate(login_params[:password])
+      handle_successful_login(user)
     else
       handle_failed_login('Invalid email/password combination')
     end
@@ -54,22 +57,20 @@ class SessionsController < ApplicationController
     @user = User.find_signed(params[:token], purpose: 'reset password')
   end
 
-  def load_user
-    return if @user.valid?
-
-    return unless @user.errors.where(:email).first.type == :taken && @user.errors.where(:password).none? do |error|
-                    error.type == :blank
-                  end
-
-    @user = User.find_by(email: login_params[:email])
+  # Adds "can't be blank" errors to @user so the form can show them under each field.
+  def credentials_present?
+    @user.errors.add(:email, :blank) if login_params[:email].blank?
+    @user.errors.add(:password, :blank) if login_params[:password].blank?
+    @user.errors.empty?
   end
 
-  def authenticate_user
-    @user.authenticate(login_params[:password])
+  # Emails are unique case-insensitively, so look them up the same way.
+  def find_user_by_email
+    User.find_by('LOWER(email) = ?', login_params[:email].strip.downcase)
   end
 
-  def handle_successful_login
-    log_in(@user)
+  def handle_successful_login(user)
+    log_in(user)
     redirect_to root_path, success: 'Successfully logged in'
   end
 
