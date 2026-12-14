@@ -8,9 +8,9 @@ $(document).ready(function () {
     hideFlashMessage("#flash-message");
   });
 
-  const hideFlashTimer = setTimeout(function () {
+  // setTimeout schedules the function and returns a timer id (a number),
+  // so there is nothing to call or clear here: the flash hides itself after 8s.
+  setTimeout(function () {
     hideFlashMessage("#flash-message");
   }, 8000);
-  hideFlashTimer();
-  clearTimeout(hideFlashTimer);
 });
