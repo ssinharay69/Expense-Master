@@ -2,159 +2,86 @@
 
 require 'rails_helper'
 
+# Tests ApplicationController's before_actions through a tiny anonymous controller,
+# so we check behaviour (what a request gets back) rather than private method calls.
 RSpec.describe ApplicationController, type: :controller do
-  let(:user) { create(:user) }
+  controller do
+    before_action :authenticate_admin, only: :admin_only
+    before_action :authenticate_user, only: :staff_only
 
-  describe 'before_action :set_current_user' do
-    it 'sets Current.user if a user is in the session' do
-      session[:user_id] = user.id
-      controller.send(:set_current_user)
-      expect(Current.user).to eq(user)
-    end
+    def index = head(:ok)
+    def admin_only = head(:ok)
+    def staff_only = head(:ok)
+  end
 
-    it 'does not set Current.user if session[:user_id] is not present' do
-      session[:user_id] = nil
-
-      controller.send(:set_current_user)
-
-      expect(Current.user).to be_nil
+  before do
+    routes.draw do
+      get 'index' => 'anonymous#index'
+      get 'admin_only' => 'anonymous#admin_only'
+      get 'staff_only' => 'anonymous#staff_only'
+      get 'not_found' => 'errors#not_found'
+      root to: 'anonymous#index'
     end
   end
 
-  describe '#handle_not_logged_in' do
-    it 'sets a flash message and redirects to the root path' do
-      allow(controller).to receive(:flash).and_return({})
-      allow(controller).to receive(:redirect_to).with(root_path)
+  let(:organization) { create(:organization) }
+  let(:admin) { create(:user, organization:, is_admin?: true) }
+  let(:staff) { create(:user, organization:, is_admin?: false) }
 
-      controller.send(:handle_not_logged_in)
-
-      expect(controller).to have_received(:flash).with(danger: 'Please login to access the application.')
-      expect(controller).to have_received(:redirect_to).with(root_path)
+  describe 'set_current_user' do
+    it 'sets Current.user from the session' do
+      session[:user_id] = staff.id
+      get :index
+      expect(response).to have_http_status(:ok)
+      expect(Current.user).to eq(staff)
     end
   end
 
-  describe '#authenticate_admin' do
-    let(:admin_user) { create(:user, is_admin?: true) }
-
-    it 'calls authenticate_role with is_admin=true' do
-      allow(controller).to receive(:authenticate_role).with(true)
-
-      controller.send(:authenticate_admin)
-
-      expect(controller).to have_received(:authenticate_role).with(true)
+  describe 'require_login' do
+    it 'redirects to root with a message when nobody is logged in' do
+      get :index
+      expect(response).to redirect_to(root_path)
+      expect(flash[:danger]).to eq('Please login to access the application.')
     end
 
-    it 'redirects to not_found_path when Current.user is nil' do
-      allow(controller).to receive(:handle_not_logged_in)
-      session[:user_id] = nil
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_admin)
-
-      expect(controller).to have_received(:handle_not_logged_in)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
-    end
-
-    it 'renders the not_found template when Current.user is not an admin' do
-      session[:user_id] = user.id
-      allow(user).to receive(:is_admin?).and_return(false)
-      allow(controller).to receive(:update_invalid_route)
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_admin)
-
-      expect(controller).to have_received(:update_invalid_route).with(true)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
+    it 'redirects when the session points at a deleted user' do
+      session[:user_id] = -1
+      get :index
+      expect(response).to redirect_to(root_path)
     end
   end
 
-  describe '#authenticate_user' do
-    it 'calls authenticate_role with is_admin=false' do
-      allow(controller).to receive(:authenticate_role).with(false)
-
-      controller.send(:authenticate_user)
-
-      expect(controller).to have_received(:authenticate_role).with(false)
+  describe 'authenticate_admin' do
+    it 'lets an admin through' do
+      session[:user_id] = admin.id
+      get :admin_only
+      expect(response).to have_http_status(:ok)
     end
 
-    it 'redirects to not_found_path when Current.user is nil' do
-      allow(controller).to receive(:handle_not_logged_in)
-      session[:user_id] = nil
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_user)
-
-      expect(controller).to have_received(:handle_not_logged_in)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
-    end
-
-    it 'renders the not_found template when Current.user is an admin' do
-      session[:user_id] = user.id
-      allow(user).to receive(:is_admin?).and_return(true)
-      allow(controller).to receive(:update_invalid_route)
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_user)
-
-      expect(controller).to have_received(:update_invalid_route).with(true)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
+    it 'sends staff to the not found page' do
+      session[:user_id] = staff.id
+      get :admin_only
+      expect(response).to redirect_to(not_found_path)
     end
   end
 
-  describe '#authenticate_role' do
-    it 'handles the case when Current.user is nil' do
-      session[:user_id] = nil
-      allow(controller).to receive(:handle_not_logged_in)
-
-      controller.send(:authenticate_role, true)
-
-      expect(controller).to have_received(:handle_not_logged_in)
+  describe 'authenticate_user' do
+    it 'lets staff through' do
+      session[:user_id] = staff.id
+      get :staff_only
+      expect(response).to have_http_status(:ok)
     end
 
-    it 'handles the case when Current.user is an admin and is_admin is true' do
-      session[:user_id] = user.id
-      allow(user).to receive(:is_admin?).and_return(true)
-      allow(controller).to receive(:update_invalid_route)
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_role, true)
-
-      expect(controller).to have_received(:update_invalid_route).with(true)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
+    it 'sends an admin to the not found page' do
+      session[:user_id] = admin.id
+      get :staff_only
+      expect(response).to redirect_to(not_found_path)
     end
+  end
 
-    it 'handles the case when Current.user is not an admin and is_admin is true' do
-      session[:user_id] = user.id
-      allow(user).to receive(:is_admin?).and_return(false)
-      allow(controller).to receive(:update_invalid_route)
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_role, true)
-
-      expect(controller).to have_received(:update_invalid_route).with(true)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
-    end
-
-    it 'handles the case when Current.user is an admin and is_admin is false' do
-      session[:user_id] = user.id
-      allow(user).to receive(:is_admin?).and_return(true)
-      allow(controller).to receive(:update_invalid_route)
-      allow(controller).to receive(:redirect_to).with(not_found_path)
-
-      controller.send(:authenticate_role, false)
-
-      expect(controller).to have_received(:update_invalid_route).with(true)
-      expect(controller).to have_received(:redirect_to).with(not_found_path)
-    end
-
-    it 'updates the invalid route flag to false when Current.user matches is_admin' do
-      session[:user_id] = user.id
-      allow(user).to receive(:is_admin?).and_return(false)
-      allow(controller).to receive(:update_invalid_route)
-
-      controller.send(:authenticate_role, false)
-
-      expect(controller).to have_received(:update_invalid_route).with(false)
-    end
+  it 'sets no-cache headers so the back button cannot show pages after logout' do
+    session[:user_id] = staff.id
+    get :index
+    expect(response.headers['Cache-Control']).to include('no-store')
   end
 end

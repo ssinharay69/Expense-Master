@@ -20,7 +20,11 @@ class User < ApplicationRecord
   validates :email, presence: { message: 'is required' },
                     uniqueness: { case_sensitive: false, message: 'has already been taken' },
                     format: { with: EMAIL_REGEX, message: 'is not in a valid format' }
-  validates :password, length: { minimum: 8, message: 'is too short (minimum is 8 characters)' },
+  # allow_nil: a user loaded from the DB has no plain-text password, so without it every
+  # update (e.g. saving reset_password_sent_at) failed. has_secure_password still
+  # requires a password when the user is created.
+  validates :password, allow_nil: true,
+                       length: { minimum: 8, message: 'is too short (minimum is 8 characters)' },
                        format: {
                          with: PASSWORD_REGEX,
                          message: 'must include at least one lowercase letter, one uppercase letter, ' \

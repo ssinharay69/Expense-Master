@@ -8,6 +8,9 @@ require 'active_support/core_ext/integer/time'
 # and recreated between test runs. Don't rely on the data there!
 
 Rails.application.configure do
+  # Queue jobs (and deliver_later mails) in memory so specs can assert on them.
+  config.active_job.queue_adapter = :test
+
   config.after_initialize do
     Bullet.enable        = true
     Bullet.bullet_logger = true

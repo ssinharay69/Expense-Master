@@ -2,15 +2,15 @@
 
 require 'rails_helper'
 
+# These specs exercise the real before_actions (require_login, authenticate_admin)
+# by logging in through the session, instead of stubbing the guards away.
 RSpec.describe Admin::AdminsController, type: :controller do
-  let(:admin_user) { create(:user, is_admin?: true) } # Assuming you have a User model and FactoryBot set up
-
-  before { allow(controller).to receive(:authenticate_admin).and_return(true) }
+  let(:organization) { create(:organization) }
 
   describe 'GET #index' do
-    context 'when an admin user is authenticated' do
+    context 'when an admin user is logged in' do
       it 'redirects to admin_dashboards_path' do
-        allow(Current).to receive(:user).and_return(admin_user)
+        session[:user_id] = create(:user, organization:, is_admin?: true).id
 
         get :index
 
@@ -18,27 +18,23 @@ RSpec.describe Admin::AdminsController, type: :controller do
       end
     end
 
-    context 'when a non-admin user is authenticated' do
-      it 'redirects to the root path' do
-        non_admin_user = create(:user, is_admin?: false)
-        allow(Current).to receive(:user).and_return(non_admin_user)
+    context 'when a staff (non-admin) user is logged in' do
+      it 'redirects to the not found page' do
+        session[:user_id] = create(:user, organization:, is_admin?: false).id
 
+        get :index
+
+        expect(response).to redirect_to(not_found_path)
+      end
+    end
+
+    context 'when nobody is logged in' do
+      it 'redirects to the root (login) page with a message' do
         get :index
 
         expect(response).to redirect_to(root_path)
-      end
-    end
-
-    context 'when no user is authenticated' do
-      it 'redirects to login_path' do
-        allow(Current).to receive(:user).and_return(nil)
-
-        get :index
-
-        expect(response).to redirect_to(login_path)
+        expect(flash[:danger]).to eq('Please login to access the application.')
       end
     end
   end
-
-  # You can add more test cases as needed for other controller actions or scenarios.
 end

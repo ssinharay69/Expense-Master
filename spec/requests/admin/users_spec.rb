@@ -25,7 +25,7 @@ RSpec.describe Admin::UsersController, type: :controller do
     it 'assigns a new user and renders the new.js.erb template' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :new, format: :js
+      get :new, format: :js, xhr: true
 
       expect(assigns(:user)).to be_a_new(User)
       expect(response).to render_template('admin/users/new')
@@ -36,13 +36,14 @@ RSpec.describe Admin::UsersController, type: :controller do
     context 'with a valid email' do
       it 'creates a new user, sends invitation email, and redirects to admin_users_path' do
         allow(Current).to receive(:user).and_return(admin_user)
-        allow(controller).to receive(:valid_email?).and_return(true)
         allow(UserMailer).to receive_message_chain(:with, :invitation_email, :deliver_later)
+        allow(controller).to receive(:send_flash)
 
-        post :create, params: { user: { email: 'newuser@example.com' } }
-
-        expect(User.count).to eq(1)
-        expect(flash[:success]).to eq('Invitation sent to newuser@example.com!')
+        expect do
+          post :create, params: { user: { email: 'newuser@example.com' } }
+        end.to change(User, :count).by(1)
+        # The success message is pushed live over ActionCable, not via the flash.
+        expect(controller).to have_received(:send_flash).with(admin_user, { success: 'Invitation sent to newuser@example.com!' })
         expect(response).to redirect_to(admin_users_path)
         expect(UserMailer).to have_received(:with).once
       end
@@ -65,9 +66,10 @@ RSpec.describe Admin::UsersController, type: :controller do
       allow(Current).to receive(:user).and_return(admin_user)
       allow(controller).to receive(:send_flash)
 
-      delete :destroy, params: { id: user.id }, format: :js
-
-      expect(User.count).to eq(0)
+      user # create before counting
+      expect do
+        delete :destroy, params: { id: user.id }, format: :js
+      end.to change(User, :count).by(-1)
       expect(controller).to have_received(:send_flash).once
       expect(response).to render_template('admin/users/destroy')
     end

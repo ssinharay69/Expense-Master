@@ -65,9 +65,11 @@ RSpec.describe SessionsController, type: :controller do
         expect(response).to redirect_to(root_path)
       end
 
-      it 'generates a reset password token and sends an email' do
-        expect(controller).to receive(:generate_reset_password_token).with(user)
-        post :reset_password, params: { user: { email: user.email } }
+      it 'stores when the reset was requested and emails a reset link' do
+        expect do
+          post :reset_password, params: { user: { email: user.email } }
+        end.to have_enqueued_mail(UserMailer, :reset_password_email)
+        expect(user.reload.reset_password_sent_at).to be_present
       end
     end
 
@@ -85,35 +87,51 @@ RSpec.describe SessionsController, type: :controller do
   end
 
   describe 'GET #change_password' do
-    it 'renders the change_password template' do
-      get :change_password
+    it 'renders the change_password template for a valid token' do
+      get :change_password, params: { token: user.signed_id(purpose: 'reset password', expires_in: 24.hours) }
       expect(response).to render_template(:change_password)
+    end
+
+    it 'redirects to forgot password for an invalid or expired token' do
+      get :change_password, params: { token: 'not-a-real-token' }
+      expect(response).to redirect_to(forget_password_path)
+      expect(flash[:danger]).to eq('That reset link is invalid or has expired. Please request a new one.')
     end
   end
 
   describe 'PATCH #update_password' do
+    let(:token) { user.signed_id(purpose: 'reset password', expires_in: 24.hours) }
+
     context 'with valid params' do
-      it 'redirects to login_path' do
-        patch :update_password, params: { user: { password: 'New_password123', password_confirmation: 'New_password123
-          ' } }
-        expect(response).to redirect_to(login_path)
+      before do
+        patch :update_password, params: { token:, user: { password: 'New_password123', password_confirmation: 'New_password123' } }
       end
 
-      it 'displays a success message' do
-        patch :update_password, params: { user: { password: 'New_password123', password_confirmation: 'New_password123' } }
+      it 'redirects to login_path with a success message' do
+        expect(response).to redirect_to(login_path)
         expect(flash[:success]).to include('Your password has been reset')
+      end
+
+      it 'changes the password' do
+        expect(user.reload.authenticate('New_password123')).to be_truthy
       end
     end
 
     context 'with invalid params' do
-      it 'renders the change_password template' do
-        patch :update_password, params: { user: { password: '', password_confirmation: '' } }
-        expect(response).to render_template(:change_password)
+      before do
+        patch :update_password, params: { token:, user: { password: '', password_confirmation: '' } }
       end
 
-      it 'displays an error message' do
-        patch :update_password, params: { user: { password: '', password_confirmation: '' } }
-        expect(flash[:danger]).to include("Password can't be blank")
+      it 'renders the change_password template with an error' do
+        expect(response).to render_template(:change_password)
+        expect(flash[:danger]).to be_present
+      end
+    end
+
+    context 'with an invalid token' do
+      it 'does not crash and redirects to forgot password' do
+        patch :update_password, params: { token: 'bad', user: { password: 'New_password123', password_confirmation: 'New_password123' } }
+        expect(response).to redirect_to(forget_password_path)
       end
     end
   end

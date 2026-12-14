@@ -2,24 +2,23 @@
 
 require 'rails_helper'
 
-
 RSpec.describe Users::ReportsController, type: :controller do
   let(:user) { create(:user) }
-  let(:approved_expense) { create(:expense, :user, status: 'approved')}
+  let(:category) { create(:category, name: 'Travel') }
 
-
-
-  before { allow(controller).to receive(:authenticate_user).and_return(true) }
+  before { session[:user_id] = user.id }
 
   describe 'GET #index' do
-    it 'assigns yearly_data and category_data and renders the index template' do
-      allow(Current).to receive(:user).and_return(user)
-      yearly_data = { '2023' => 1000, '2022' => 800 }
-      category_data = { 'Category 1' => 500, 'Category 2' => 400 }
+    it 'sums only approved expenses, per year and per category' do
+      create(:expense, user:, category:, date: Date.new(2025, 3, 1), amount: 800, status: :approved)
+      create(:expense, user:, category:, date: Date.new(2026, 3, 1), amount: 1000, status: :approved)
+      create(:expense, user:, category:, date: Date.new(2026, 4, 1), amount: 50, status: :pending)
+
       get :index
 
-      expect(assigns(:yearly_data)).to eq(yearly_data)
-      expect(assigns(:category_data)).to eq(category_data)
+      expect(assigns(:yearly_data).transform_keys(&:to_s).transform_values(&:to_i))
+        .to eq('2025' => 800, '2026' => 1000)
+      expect(assigns(:category_data).transform_values(&:to_i)).to eq('Travel' => 1800)
       expect(response).to render_template(:index)
     end
   end

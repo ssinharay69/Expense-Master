@@ -4,7 +4,7 @@
 class SessionsController < ApplicationController
   skip_before_action :require_login
   before_action :load_user_from_token, only: %i[change_password update_password]
-  before_action :new_user, only: %i[new forget_password change_password]
+  before_action :new_user, only: %i[new forget_password]
 
   def new; end
 
@@ -53,8 +53,14 @@ class SessionsController < ApplicationController
 
   private
 
+  # The reset link carries a signed, expiring user id. A tampered or expired
+  # token gives nil, so send the user back to request a new link instead of crashing.
   def load_user_from_token
     @user = User.find_signed(params[:token], purpose: 'reset password')
+    return if @user
+
+    flash[:danger] = 'That reset link is invalid or has expired. Please request a new one.'
+    redirect_to forget_password_path
   end
 
   # Adds "can't be blank" errors to @user so the form can show them under each field.
@@ -96,7 +102,14 @@ class SessionsController < ApplicationController
     UserMailer.with(user: @user).reset_password_email(token).deliver_later
   end
 
+  # has_secure_password ignores a blank password on update, so without this check
+  # an empty form would "succeed" and show "Your password has been reset".
   def update_user_password
+    if change_password_params[:password].blank?
+      @user.errors.add(:password, :blank)
+      return false
+    end
+
     @user.update(change_password_params)
   end
 
