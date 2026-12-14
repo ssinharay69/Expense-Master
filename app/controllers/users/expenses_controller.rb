@@ -73,6 +73,3 @@ module Users
     end
   end
 end
-
-Book.join(:author, :category).where('authors.id = ? AND categories.id = ?', authorId, categoryId).order
-Customer.join(orders: :payments).where('payment.method = ?', paymentMethod)
