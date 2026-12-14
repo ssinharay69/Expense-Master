@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Runs at the start of EVERY container (server, rspec, rails console...),
+# then hands over to whatever command was asked for.
+
+# Stop at the first failing command instead of carrying on half-broken.
+set -e
+
+# If the container was killed, Puma's pid file stays behind and the next
+# `rails server` refuses to start ("A server is already running").
+rm -f tmp/pids/server.pid
+
+# "$@" is the command passed in (the Dockerfile CMD, or what you typed after
+# `docker compose run web ...`). `exec` replaces this script with it, so
+# Ctrl+C and `docker compose stop` reach Rails directly.
+exec "$@"

@@ -1,0 +1,94 @@
+# docker compose starts several containers together and wires them up.
+# Each entry under "services" becomes one container. They share a private
+# network where each one can reach the others by service name ("db").
+#
+#   docker compose up --build    build images if needed, start everything
+#   docker compose down          stop and remove the containers (data stays in volumes)
+
+services:
+  # -------------------------------------------------------------------------
+  # PostgreSQL database
+  # -------------------------------------------------------------------------
+  db:
+    # A ready-made image from Docker Hub. We don't need a Dockerfile for it.
+    image: postgres:15
+    ports:
+      - "5433:5432"
+    environment:
+      # The postgres image reads these on first start to create the superuser.
+      # Fine for local development. Never reuse a password like this in production.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      # Containers are disposable. A named volume keeps the database files
+      # when the container is removed, so `docker compose down` doesn't lose data.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Compose runs this every few seconds. "healthy" = Postgres accepts connections.
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # -------------------------------------------------------------------------
+  # Rails app server
+  # -------------------------------------------------------------------------
+  web:
+    # Build the image from the Dockerfile in this folder, and name it.
+    build: .
+    image: expense-master-dev
+    ports:
+      # "HOST:CONTAINER": localhost:3000 on your machine -> port 3000 in the container.
+      - "3000:3000"
+    volumes:
+      # Bind mount: your project folder appears at /app inside the container.
+      # Edit code in your editor and the running app sees it instantly. No rebuild needed.
+      - .:/app
+      # The bind mount above would hide the node_modules installed in the image
+      # (and expose your old 2023 host copy instead). A named volume mounted on
+      # top keeps the container's own node_modules.
+      - node_modules:/app/node_modules
+    # "&app_env" names this block so other services can reuse it with "*app_env".
+    environment: &app_env
+      # Read by config/database.yml. "db" is the service name above, which
+      # Docker's internal DNS resolves to the database container.
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      # Spring (a preloader) is more trouble than help inside containers.
+      DISABLE_SPRING: "1"
+    depends_on:
+      db:
+        # Don't start Rails until the healthcheck says Postgres is ready.
+        condition: service_healthy
+    # Keep a terminal attached so `byebug`/`binding.pry` work with `docker attach`.
+    stdin_open: true
+    tty: true
+
+  # -------------------------------------------------------------------------
+  # Tailwind CSS watcher (the "css:" line from Procfile.dev)
+  # -------------------------------------------------------------------------
+  css:
+    # Same image as web, different command. One image can run many processes.
+    # (Both services say "build: ." so compose never tries to download
+    # expense-master-dev from Docker Hub. The second build is instant: cached.)
+    build: .
+    image: expense-master-dev
+    command: bin/rails tailwindcss:watch
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    # The Tailwind task boots the whole Rails app first, and the Apartment
+    # initializer queries the database during boot. So this container needs
+    # the same database settings as web, and must also wait for db.
+    environment: *app_env
+    # tailwindcss:watch exits immediately when it has no terminal attached.
+    tty: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+# Named volumes are created once and managed by Docker (`docker volume ls`).
+volumes:
+  pgdata:
+  node_modules:
