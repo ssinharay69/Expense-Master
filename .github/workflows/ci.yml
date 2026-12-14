@@ -1,0 +1,47 @@
+# Runs the RSpec suite on every push and pull request.
+# Teaching notes:
+# - "services: postgres" starts a throwaway Postgres container next to the job,
+#   like the db service in docker-compose.yml.
+# - ruby/setup-ruby reads .ruby-version and, with bundler-cache, caches gems between runs.
+# - DB_HOST/DB_USER/DB_PASSWORD are the same env vars config/database.yml reads in Docker.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rspec:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      RAILS_ENV: test
+      DB_HOST: localhost
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Set up database
+        run: bin/rails db:create db:schema:load
+
+      - name: Run RSpec
+        run: bundle exec rspec
