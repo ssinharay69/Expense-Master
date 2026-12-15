@@ -104,16 +104,14 @@ RSpec.describe Expense, type: :model do
       expect(expenses_within_range).not_to include(expense_out_of_range)
     end
 
-    it 'can be scoped to get expenses within a specific organization' do
-      organization = create(:organization)
-      user_in_org = create(:user, organization:)
-      user_outside_org = create(:user)
-      expense_in_org = create(:expense, user: user_in_org, category:)
-      expense_outside_org = create(:expense, user: user_outside_org, category:)
+    it "is invisible from another organisation's schema" do
+      expense = create(:expense, category:)
+      other_organization = create(:organization)
 
-      org_expenses = Expense.expense_at_organization(organization)
-      expect(org_expenses).to include(expense_in_org)
-      expect(org_expenses).not_to include(expense_outside_org)
+      Apartment::Tenant.switch(other_organization.subdomain) do
+        expect(Expense.find_by(id: expense.id)).to be_nil
+      end
+      expect(Expense.find_by(id: expense.id)).to eq(expense)
     end
   end
 

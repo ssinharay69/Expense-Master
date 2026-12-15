@@ -3,9 +3,9 @@
 require 'rails_helper'
 
 RSpec.describe Admin::SubcategoriesController, type: :controller do
-  let(:organization) {create(:organization)}
+  let(:organization) { test_organization }
   let(:admin_user) { create(:user, organization: ,is_admin?: true) } # Assuming you have a User model and FactoryBot set up
-  let(:category) { create(:category, organization:) } # Assuming you have a Category model and FactoryBot set up
+  let(:category) { create(:category) } # Assuming you have a Category model and FactoryBot set up
   # Assuming you have a Subcategory model and FactoryBot set up
   let(:subcategory) do
     create(:subcategory, category:)

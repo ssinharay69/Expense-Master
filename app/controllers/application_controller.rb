@@ -7,11 +7,22 @@ class ApplicationController < ActionController::Base
   add_flash_types :info, :error, :success
 
   before_action :set_current_user, :require_login, :set_no_cache
+  # Runs after the before_actions above, so Current.user is known.
+  around_action :switch_tenant
 
   private
 
   def set_current_user
     Current.user = session[:user_id] ? User.find_by(id: session[:user_id]) : nil
+  end
+
+  # Points Postgres at the logged-in user's organisation schema for this request only.
+  # Apartment::Tenant.switch resets to `public` when the block ends, even if the action raises.
+  # Logged-out pages (login, signup, password reset) only touch public tables, so they stay in public.
+  def switch_tenant(&)
+    return yield unless Current.user
+
+    Apartment::Tenant.switch(Current.user.organization.subdomain, &)
   end
 
   def require_login

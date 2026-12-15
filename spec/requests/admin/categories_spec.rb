@@ -2,9 +2,9 @@
 require 'rails_helper'
 
 RSpec.describe Admin::CategoriesController, type: :controller do
-  let(:organization) { create(:organization) }
+  let(:organization) { test_organization }
   let(:admin_user) { create(:user, organization:, is_admin?: true) }
-  let(:category) { create(:category, organization:) }
+  let(:category) { create(:category) }
 
   before { allow(controller).to receive(:authenticate_admin).and_return(true) }
 

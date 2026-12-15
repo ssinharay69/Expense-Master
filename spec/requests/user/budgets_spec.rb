@@ -3,11 +3,11 @@
 require 'rails_helper'
 
 RSpec.describe Users::BudgetsController, type: :controller do
-  let(:organization) { create(:organization) }
+  let(:organization) { test_organization }
   let(:user) { create(:user, organization:) } 
   let(:budget) { create(:budget, user:) }
   let(:wallet) { create(:wallet, user:) }
-  let(:category) { create(:category, organization:) }
+  let(:category) { create(:category) }
   let(:subcategory) do
     create(:subcategory, category:)
   end

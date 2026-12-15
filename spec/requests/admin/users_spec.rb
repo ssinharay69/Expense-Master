@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe Admin::UsersController, type: :controller do
-  let(:organization) { create(:organization) }
+  let(:organization) { test_organization }
   let(:admin_user) { create(:user, organization: , is_admin?: true) } # Assuming you have a User model and FactoryBot set up
   let(:user) { create(:user, organization:, is_admin?: false) } # Assuming you have a User model and FactoryBot set up
 

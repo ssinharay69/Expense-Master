@@ -38,9 +38,8 @@ RSpec.describe Category, type: :model do
       end
 
       it 'is not valid with a duplicate name within the same organization' do
-        organization = create(:organization)
-        existing_category = create(:category, organization:)
-        new_category = build(:category, organization:, name: existing_category.name)
+        existing_category = create(:category)
+        new_category = build(:category, name: existing_category.name)
 
         expect(new_category).not_to be_valid
         expect(new_category.errors[:name]).to include('Category name must be unique')
@@ -70,10 +69,15 @@ RSpec.describe Category, type: :model do
       expect(category.expenses).to eq([expense1, expense2])
     end
 
-    it 'belongs to an organization' do
-      organization = create(:organization)
-      category = create(:category, organization:)
-      expect(category.organization).to eq(organization)
+    it "lives only in its own organisation's schema" do
+      create(:category, name: 'Travel')
+      other_organization = create(:organization)
+
+      Apartment::Tenant.switch(other_organization.subdomain) do
+        expect(Category.where(name: 'Travel')).to be_empty
+        # Names only need to be unique inside one organisation.
+        expect(build(:category, name: 'Travel')).to be_valid
+      end
     end
   end
 end

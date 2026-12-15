@@ -9,6 +9,7 @@ FactoryBot.define do
     email { Faker::Internet.email }
     password { PASSWORD }
     password_confirmation { PASSWORD }
-    organization
+    # Defaults to the organisation whose schema the spec runs in (spec/support/tenancy.rb).
+    organization { (defined?(TestTenant) && TestTenant.organization) || association(:organization) }
   end
 end

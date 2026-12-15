@@ -5,7 +5,7 @@ require 'rails_helper'
 # These specs exercise the real before_actions (require_login, authenticate_admin)
 # by logging in through the session, instead of stubbing the guards away.
 RSpec.describe Admin::AdminsController, type: :controller do
-  let(:organization) { create(:organization) }
+  let(:organization) { test_organization }
 
   describe 'GET #index' do
     context 'when an admin user is logged in' do
