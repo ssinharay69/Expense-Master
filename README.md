@@ -7,6 +7,7 @@ Welcome to **Expense Master**! This README will guide you through the steps to s
 1. [Requirements](#1-requirements)
 2. [Getting Started](#2-getting-started)
 3. [Usage](#3-usage)
+4. [Branching and pull requests](#4-branching-and-pull-requests)
 
 ## 1. Requirements
 
@@ -52,3 +53,27 @@ Once the application is up and running, you can access it by opening a web brows
 - To preview the mails please navigate to `localhost:3000/letter_opener`
 
 ---
+
+## 4. Branching and pull requests
+
+| Branch | What it is | How code gets in |
+| --- | --- | --- |
+| `main` | What is (or will be) deployed. Always green. | Release PR from `dev`, **merge commit** |
+| `dev` | Integration branch: finished features waiting for a release. | PR from a feature branch, **squash merge** |
+| `feature/...`, `fix/...`, `docs/...` | One short-lived branch per task. | Your commits |
+
+Day to day:
+
+```sh
+git checkout dev && git pull                 # start from the latest dev
+git checkout -b feature/m1-tenant-switching   # one branch per task
+# ...commit as you go...
+git push -u origin feature/m1-tenant-switching
+# open a PR into dev; CI (RSpec) must pass; squash merge; delete the branch
+```
+
+Releasing: open a PR from `dev` into `main` and merge it with a **merge commit**, never a squash.
+A squash copies the changes but not the history, so `dev` and `main` drift apart and the next release PR shows conflicts for code that is already in both.
+
+Rules on GitHub: `main` and `dev` only take changes through pull requests, the CI `rspec` check must pass, and force pushes and branch deletion are blocked.
+
