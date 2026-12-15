@@ -10,7 +10,7 @@ module Admin
     include NotificationsHelper
 
     def index
-      @subcategories = @category.subcategories.all
+      @subcategories = @category.subcategories
       respond_to do |format|
         format.html { render @subcategories }
         format.json { render json: @subcategories }

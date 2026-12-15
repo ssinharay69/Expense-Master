@@ -1,6 +1,13 @@
 # rubocop:disable all
 
 Rails.application.routes.draw do
+  class Subdomain
+    def self.matches?(request)
+      subdomains = %w{ www }
+      request.subdomain.present? && !subdomains.include?(request.subdomain) 
+    end
+  end
+
   mount LetterOpenerWeb::Engine, at: '/letter_opener' if Rails.env.development?
   get '/not_found', to: 'errors#not_found'
   get '/internal_server_error', to: 'errors#internal_server_error'
@@ -15,6 +22,8 @@ Rails.application.routes.draw do
   patch 'reset_password', to: 'sessions#update_password'
   get 'user_registration', to: 'users#new'
   patch 'user_registration', to: 'users#create'
+  get 'register', to: 'organizations#new'
+  post 'register', to: 'organizations#create'
   resources :notifications, only: [:index]
 
   namespace :admin do
@@ -42,4 +51,6 @@ Rails.application.routes.draw do
   end
 
   match '*unmatched', to: 'errors#not_found', via: :all
+
+  
 end

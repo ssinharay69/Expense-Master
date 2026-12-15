@@ -16,11 +16,13 @@
     <script src="https://code.jquery.com/jquery-3.7.0.min.js" integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g=" crossorigin="anonymous"></script>
   </head>
   <body class="h-full flex flex-col overflow-hidden">
-    <%= render "shared/navbar" %>
+    <% cache do %>
+      <%= render "shared/navbar" %>
+    <% end %>
     <div id="flashes-container">
       <%= render "shared/flashes" %>
     </div>
-    <main class="container pt-20 px-5 flex h-full w-full overflow-hidden">
+    <main class="container mt-auto mb-3 flex h-full w-full overflow-hidden">
       <% if Current.user && !invalid_route? %>
         <%= render "layouts/user" do %>
           <%= yield %>

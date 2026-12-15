@@ -1,0 +1,13 @@
+# Like .gitignore, but for `docker build`: these never get sent into the image.
+# Smaller, faster builds, and no secrets or junk baked into the image.
+.git
+node_modules
+log/*
+tmp/*
+storage/*
+public/packs
+public/packs-test
+coverage
+.ruby-lsp
+config/master.key
+.env

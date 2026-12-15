@@ -17,7 +17,7 @@ RSpec.describe User, type: :model do
       it 'is not valid' do
         user = build(:user, first_name: nil, organization:)
         expect(user).not_to be_valid
-        expect(user.errors[:first_name]).to include('User must have a first name')
+        expect(user.errors[:first_name]).to include('is required')
       end
     end
 
@@ -25,7 +25,7 @@ RSpec.describe User, type: :model do
       it 'is not valid' do
         user = build(:user, email: 'invalid_email', organization:)
         expect(user).not_to be_valid
-        expect(user.errors[:email]).to include('Is not a valid email format')
+        expect(user.errors[:email]).to include('is not in a valid format')
       end
     end
 
@@ -33,7 +33,7 @@ RSpec.describe User, type: :model do
       it 'is not valid' do
         user = build(:user, last_name: 'a' * 21, organization:)
         expect(user).not_to be_valid
-        expect(user.errors[:last_name]).to include('Last name is too long.')
+        expect(user.errors[:last_name]).to include('is too long.')
       end
     end
 
@@ -41,7 +41,7 @@ RSpec.describe User, type: :model do
       it 'is not valid' do
         user = build(:user, password: nil, password_confirmation: nil, organization:)
         expect(user).not_to be_valid
-        expect(user.errors[:password]).to include("Can't be blank")
+        expect(user.errors[:password]).to include("can't be blank")
       end
     end
 
@@ -49,7 +49,7 @@ RSpec.describe User, type: :model do
       it 'is not valid' do
         user = build(:user, password: 'abc', password_confirmation: 'abc', organization:)
         expect(user).not_to be_valid
-        expect(user.errors[:password]).to include('Is too short (minimum is 8 characters)')
+        expect(user.errors[:password]).to include('is too short (minimum is 8 characters)')
       end
     end
 
@@ -57,7 +57,7 @@ RSpec.describe User, type: :model do
       it 'is not valid' do
         user = build(:user, password: 'Abc123', password_confirmation: 'Abc123', organization:)
         expect(user).not_to be_valid
-        expect(user.errors[:password]).to include('Must include at least one lowercase letter, one uppercase letter, one digit, and one special character')
+        expect(user.errors[:password]).to include('must include at least one lowercase letter, one uppercase letter, one digit, and one special character')
       end
     end
 

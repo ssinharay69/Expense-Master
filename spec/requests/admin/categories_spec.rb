@@ -45,7 +45,7 @@ RSpec.describe Admin::CategoriesController, type: :controller do
     it 'renders the edit.js.erb template' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :edit, params: { id: category.id }, format: :js
+      get :edit, params: { id: category.id }, format: :js, xhr: true
 
       expect(response).to render_template('admin/categories/edit')
     end

@@ -37,7 +37,7 @@ RSpec.describe Admin::SubcategoriesController, type: :controller do
     it 'assigns a new subcategory and renders the new.js.erb template' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :new, params: { category_id: category.id }, format: :js
+      get :new, params: { category_id: category.id }, format: :js, xhr: true
 
       expect(assigns(:subcategory)).to be_a_new(Subcategory)
       expect(response).to render_template('admin/subcategories/new')
@@ -71,7 +71,7 @@ RSpec.describe Admin::SubcategoriesController, type: :controller do
     it 'assigns the subcategory and renders the edit.js.erb template' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :edit, params: { category_id: category.id, id: subcategory.id }, format: :js
+      get :edit, params: { category_id: category.id, id: subcategory.id }, format: :js, xhr: true
 
       expect(assigns(:subcategory)).to eq(subcategory)
       expect(response).to render_template('admin/subcategories/edit')

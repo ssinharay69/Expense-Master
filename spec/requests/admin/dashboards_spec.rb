@@ -41,7 +41,7 @@ RSpec.describe Admin::DashboardsController, type: :controller do
     it 'renders the reject.js.erb template' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :reject, params: { id: expense.id }, format: :js
+      get :reject, params: { id: expense.id }, format: :js, xhr: true
 
       expect(response).to render_template('admin/dashboards/reject')
     end
