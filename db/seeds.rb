@@ -2,6 +2,10 @@
 
 require 'faker'
 
+# Apartment re-runs db:seed once inside every tenant schema (apartment:seed).
+# This file builds all organisations itself from `public`, so skip those extra runs.
+return unless Apartment::Tenant.current == 'public'
+
 # Clear existing data
 ActiveStorage::Attachment.destroy_all
 Budget.destroy_all
@@ -121,27 +125,31 @@ Wallet.destroy_all
     FactoryBot.create(:user, organization: organization)
   end
 
-  # Create categories
-  3.times do
-    category = FactoryBot.create(:category, organization: organization)
+  # Everything below belongs to this organisation, so it goes into its own schema.
+  # Users stay in public (excluded model) even when created inside the switch.
+  Apartment::Tenant.switch(organization.subdomain) do
+    # Create categories
+    3.times do
+      category = FactoryBot.create(:category)
 
-    # Create sub-categories
-    4.times do
-      FactoryBot.create(:subcategory, category: category)
-    end
-  end
-
-  User.where(organization: organization).each do |user|
-    unique_months = (1..12).to_a.sample(5)
-    unique_months.each do |month|
-      FactoryBot.create(:wallet, user: user, month: month)
+      # Create sub-categories
+      4.times do
+        FactoryBot.create(:subcategory, category: category)
+      end
     end
 
-    Category.all.sample(5).each do |category|
-      subcategory = category.subcategories.sample
-      month = user.wallets.sample(1).first.month
-      FactoryBot.create(:budget, user: user, category: category, subcategory: subcategory, month: month)
-      FactoryBot.create(:expense, user: user, category: category, subcategory: subcategory, month: month)
+    User.where(organization: organization).each do |user|
+      unique_months = (1..12).to_a.sample(5)
+      unique_months.each do |month|
+        FactoryBot.create(:wallet, user: user, month: month)
+      end
+
+      Category.all.sample(5).each do |category|
+        subcategory = category.subcategories.sample
+        month = user.wallets.sample(1).first.month
+        FactoryBot.create(:budget, user: user, category: category, subcategory: subcategory, month: month)
+        FactoryBot.create(:expense, user: user, category: category, subcategory: subcategory, month: month)
+      end
     end
   end
 end
