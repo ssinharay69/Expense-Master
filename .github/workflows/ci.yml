@@ -36,6 +36,9 @@ jobs:
       DB_USER: postgres
       DB_PASSWORD: postgres
       BUNDLE_PATH: vendor/bundle
+      # Spring preloads Rails before Bundler is set up; on Ruby 3.1 that
+      # activates the built-in mutex_m 0.1.1 and clashes with the lockfile.
+      DISABLE_SPRING: "1"
 
     steps:
       - uses: actions/checkout@v4

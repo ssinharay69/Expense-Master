@@ -9,7 +9,7 @@ RSpec.describe ApplicationController, type: :controller do
     before_action :authenticate_admin, only: :admin_only
     before_action :authenticate_user, only: :staff_only
 
-    def index = head(:ok)
+    def index = render(plain: Current.user&.id.to_s)
     def admin_only = head(:ok)
     def staff_only = head(:ok)
   end
@@ -33,7 +33,8 @@ RSpec.describe ApplicationController, type: :controller do
       session[:user_id] = staff.id
       get :index
       expect(response).to have_http_status(:ok)
-      expect(Current.user).to eq(staff)
+      # Rails 7 resets Current after each request, so the action reports what it saw.
+      expect(response.body).to eq(staff.id.to_s)
     end
   end
 
