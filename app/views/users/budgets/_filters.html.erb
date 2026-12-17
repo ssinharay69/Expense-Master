@@ -14,7 +14,7 @@
         <div class="dropdown-menu w-full h-96" id="category-dropdown" role="menu">
           <div class="dropdown-content h-full overflow-auto">
             <a href="#" class="dropdown-item is-active" data-value=""><%= "All Category" %></a>
-            <% Category.each do |category| %>
+            <% Category.all.each do |category| %>
               <a href="#" class="dropdown-item" data-value="<%= category.id %>"><%= category.name %></a>
             <% end %>
           </div>
