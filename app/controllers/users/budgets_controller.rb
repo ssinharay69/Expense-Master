@@ -39,13 +39,16 @@ module Users
       @budget.subcategory_id = subcategory_id
     end
 
+    # Moving money from the wallet into a budget is two writes. The transaction makes
+    # them all-or-nothing: if either fails, both roll back and no money disappears.
     def handle_valid_budget
-      @wallet.update(amount: @wallet.amount - @budget.amount)
-      if @budget.save
-        redirect_to budgets_path, success: 'Budget created successfully.'
-      else
-        render :new
+      saved = ActiveRecord::Base.transaction do
+        @wallet.update!(amount: @wallet.amount - @budget.amount)
+        @budget.save!
       end
+      redirect_to budgets_path, success: 'Budget created successfully.' if saved
+    rescue ActiveRecord::RecordInvalid
+      render :new
     end
 
     def valid_budget?

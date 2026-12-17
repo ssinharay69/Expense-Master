@@ -3,7 +3,7 @@
     <div class="field flex-grow">
       <%= form.label :category_id, "Select Category", class: "label required" %>
       <div class="control">
-        <%= form.select :category_id, options_for_select(Current.user.organization.categories.all.collect { |c| [c.name, c.id] }, nil), { include_blank: "Select Category" }, class: "input", id: "category_select" %>
+        <%= form.select :category_id, options_for_select(Category.all.collect { |c| [c.name, c.id] }, nil), { include_blank: "Select Category" }, class: "input", id: "category_select" %>
         <%= render "shared/form_error_message", object: @expense, field: :category %>
       </div>
     </div>

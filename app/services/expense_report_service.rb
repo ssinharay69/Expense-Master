@@ -14,12 +14,15 @@ class ExpenseReportService
 
     private
 
+    # Runs from cron, outside any request, so it must switch into each
+    # organisation's schema itself before reading that organisation's expenses.
     def generate_and_send_report_for_organization(organization)
-      users = User.get_non_admin_users(organization.id)
-      users.find_each(batch_size: 100) do |user|
-        pdf_filename = generate_pdf(Expense.get_approved_expenses(user), user)
-        send_report_email(user, pdf_filename)
-        delete_temp_pdf(pdf_filename)
+      Apartment::Tenant.switch(organization.subdomain) do
+        User.get_non_admin_users(organization.id).find_each(batch_size: 100) do |user|
+          pdf_filename = generate_pdf(Expense.get_approved_expenses(user), user)
+          send_report_email(user, pdf_filename)
+          delete_temp_pdf(pdf_filename)
+        end
       end
     end
 

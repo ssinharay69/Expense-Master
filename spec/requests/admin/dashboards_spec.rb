@@ -3,7 +3,7 @@
 require 'rails_helper'
 
 RSpec.describe Admin::DashboardsController, type: :controller do
-  let(:organization) { create(:organization) }
+  let(:organization) { test_organization }
   let(:user) { create(:user, organization:, is_admin?: false)}
   let(:admin_user) { create(:user, organization:, is_admin?: false) } 
   let(:expense) { create(:expense, user:) } 

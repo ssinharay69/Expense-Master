@@ -22,9 +22,6 @@ class Expense < ApplicationRecord
   scope :get_approved_expenses, lambda { |user|
     joins(:user).where(expenses: { user_id: user.id, status: 'approved' })
   }
-  scope :expense_at_organization, lambda { |organization|
-    joins(:user).where(users: { organization_id: organization.id })
-  }
 
   private
 

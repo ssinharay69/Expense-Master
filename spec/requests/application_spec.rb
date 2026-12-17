@@ -24,7 +24,7 @@ RSpec.describe ApplicationController, type: :controller do
     end
   end
 
-  let(:organization) { create(:organization) }
+  let(:organization) { test_organization }
   let(:admin) { create(:user, organization:, is_admin?: true) }
   let(:staff) { create(:user, organization:, is_admin?: false) }
 

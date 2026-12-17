@@ -14,7 +14,7 @@ module Admin
     end
 
     def create
-      @category = Current.user.organization.categories.new(category_params)
+      @category = Category.new(category_params)
       respond_to do |format|
         if @category.save
           handle_valid_category(format)
@@ -55,7 +55,7 @@ module Admin
     end
 
     def set_categories
-      @categories = Current.user.organization.categories.order(created_at: :desc).includes(:subcategories)
+      @categories = Category.order(created_at: :desc).includes(:subcategories)
     end
 
     def handle_valid_category(format)
