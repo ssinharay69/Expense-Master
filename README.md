@@ -15,7 +15,7 @@ Before you begin, ensure that you have the following software and tools installe
 
 - Ruby version: 3.4.13
 - Database: PostgreSQL
-- Rails version: 6.1.7.3
+- Rails version: 8.1.4
 - Yarn version: 1.22.19
 - Node version: v16.20.0
 
