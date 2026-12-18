@@ -39,6 +39,17 @@ bin/rails db:setup
 bin/dev    # or: bin/rails server, plus bin/rails tailwindcss:watch in another terminal
 ```
 
+### Demo logins
+
+The seed always creates the organization **Demo Company** with these logins (plus random data and other orgs):
+
+| Role  | Email            | Password       |
+|-------|------------------|----------------|
+| Admin | admin@demo.com   | `Password#123` |
+| Staff | staff@demo.com   | `Password#123` |
+
+They are for local development only. Reseed with `bin/rails db:seed:replant` or `db:reset`.
+
 ### How the front end works
 
 - **Turbo Drive** turns link clicks and form submits into fetch requests and swaps the page body.
