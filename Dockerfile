@@ -1,22 +1,22 @@
 # Development image for Expense-Master.
-# Goal: run the app exactly as it was in 2023 (Ruby 3.1.1, Node 16, Yarn 1)
+# Goal: run the app on Ruby 3.4.13 (plus Node 16 and Yarn 1 until Webpacker is gone)
 # without installing any of those old versions on your own machine.
 
 # ---------------------------------------------------------------------------
 # 1. Base image
 # ---------------------------------------------------------------------------
 # Every image starts FROM another image. The official ruby image gives us
-# Debian 11 ("bullseye") with Ruby 3.1.1 already compiled and installed.
+# Debian 12 ("bookworm") with Ruby 3.4.13 already compiled and installed.
 # The full (non "slim") variant also ships compilers and libpq-dev, which
 # gems with C extensions (pg, bcrypt, ffi, sassc) need to build.
-FROM ruby:3.1.1-bullseye
+FROM ruby:3.4.13-bookworm
 
 # ---------------------------------------------------------------------------
 # 2. Node 16 + Yarn 1 (Webpacker needs them to compile app/javascript)
 # ---------------------------------------------------------------------------
 # COPY --from=<image> copies files out of ANOTHER image. Instead of
 # installing Node with apt, we lift the ready-made binary out of the
-# official node:16 image, built on the same Debian release.
+# official node:16 image (built on Debian 11; the binary runs fine on 12).
 COPY --from=node:16.20.2-bullseye /usr/local/bin/node /usr/local/bin/node
 COPY --from=node:16.20.2-bullseye /usr/local/lib/node_modules /usr/local/lib/node_modules
 # RUN executes a shell command while BUILDING the image. Each RUN becomes a
@@ -42,8 +42,8 @@ RUN chown app:app /app
 # ---------------------------------------------------------------------------
 # 4. Ruby gems
 # ---------------------------------------------------------------------------
-# Gemfile.lock says it was made with Bundler 2.4.14, so install exactly that.
-RUN gem install bundler:2.4.14
+# Ruby 3.4 ships with Bundler 2.6, which reads the "BUNDLED WITH" line in
+# Gemfile.lock and switches to that version by itself.
 
 # Copy ONLY the dependency files first, then install. Docker caches each
 # step: as long as Gemfile/Gemfile.lock don't change, this slow step is
