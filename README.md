@@ -48,7 +48,7 @@ The seed always creates the organization **Demo Company** with these logins (plu
 | Admin | admin@demo.com   | `Password#123` |
 | Staff | staff@demo.com   | `Password#123` |
 
-They are for local development only. Reseed with `bin/rails db:seed:replant` or `db:reset`.
+They are for local development only. Reseed any time with `bin/rails db:seed` (it clears the old data first).
 
 ### How the front end works
 
