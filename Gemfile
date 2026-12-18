@@ -6,17 +6,15 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '3.4.13'
 gem 'bcrypt', '~> 3.1.7'
 gem 'bootsnap', '>= 1.4.4', require: false
-gem 'bullet', '~> 7.0'
+gem 'bullet', '~> 8.0'
 gem 'bulma-rails', '~> 0.9.4'
 gem 'chartkick', '~> 5.0', '>= 5.0.2'
-# json 3 removed the quirks_mode option that Rails 7.1 still passes. Lift on Rails 8.
-gem 'json', '< 3'
 gem 'jbuilder', '~> 2.7'
 gem 'pg', '~> 1.1'
 gem 'prawn', '~> 2.4'
 gem 'prawn-table', '~> 0.2.2'
 gem 'puma', '~> 6.4'
-gem 'rails', '~> 7.1.5'
+gem 'rails', '~> 8.1.0'
 gem 'ros-apartment', require: 'apartment'
 gem 'rubocop', require: false
 gem 'sass-rails', '>= 6'
