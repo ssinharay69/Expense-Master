@@ -1,8 +1,7 @@
 # Runs the RSpec suite on every push and pull request.
 # Teaching notes:
-# - The job runs inside the same ruby:3.1.1 image our Dockerfile uses. GitHub's
-#   ubuntu-latest runner no longer has a prebuilt Ruby 3.1.1, and matching the
-#   dev image means "works in Docker" == "works in CI".
+# - The job runs inside the same ruby:3.4.13 image our Dockerfile uses, so
+#   "works in Docker" == "works in CI".
 # - "services: postgres" starts a throwaway Postgres container next to the job,
 #   like the db service in docker-compose.yml. Inside a container job, services are
 #   reached by their name, so DB_HOST is "postgres" (in compose it is "db").
@@ -16,7 +15,7 @@ on:
 jobs:
   rspec:
     runs-on: ubuntu-latest
-    container: ruby:3.1.1-bullseye
+    container: ruby:3.4.13-bookworm
 
     services:
       postgres:
@@ -50,7 +49,6 @@ jobs:
 
       - name: Install gems
         run: |
-          gem install bundler:2.4.14
           bundle install --jobs 4
 
       - name: Set up database

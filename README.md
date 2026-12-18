@@ -13,7 +13,7 @@ Welcome to **Expense Master**! This README will guide you through the steps to s
 
 Before you begin, ensure that you have the following software and tools installed:
 
-- Ruby version: 3.1.1
+- Ruby version: 3.4.13
 - Database: PostgreSQL
 - Rails version: 6.1.7.3
 - Yarn version: 1.22.19
