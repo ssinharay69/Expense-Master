@@ -1,9 +1,8 @@
 <section class="flex flex-col w-full h-full overflow-hidden">
   <h1 class="title mx-2">Welcome back, <%= Current.user[:first_name] %> </h1>
   <div class="flex flex-row p-2 w-full h-full overflow-hidden">
-    <% cache do %>
-      <%= render "shared/side_navbar" %>
-    <% end %>
+    <%# Not cached: it shows this user's organisation and admin/staff links. %>
+    <%= render "shared/side_navbar" %>
     <div class="section pt-0 flex flex-col h-full w-full flex-grow overflow-hidden">
       <%= yield %>
     </div>

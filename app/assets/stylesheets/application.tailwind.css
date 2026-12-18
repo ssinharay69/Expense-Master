@@ -1,3 +1,225 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Bulma used to provide the component classes (.button, .box, .navbar, .modal...).
+ * Bulma is gone; the classes the views still use are rebuilt here with Tailwind's
+ * @apply, so the markup didn't have to change. Utilities in the views still win
+ * (tailwind.config.js sets important: true for utilities).
+ * Colours follow Bulma 0.9.4 with primary = #35BB78.
+ */
+
+@layer base {
+  body { @apply text-[#4a4a4a] leading-normal; }
+  a { @apply text-primary cursor-pointer; }
+  a:hover { @apply text-[#363636]; }
+  strong { @apply text-[#363636] font-bold; }
+
+  ::selection { @apply bg-primary text-white; }
+  ::-webkit-scrollbar { width: 8px; background-color: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background-color: #888; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #555; }
+  ::-webkit-scrollbar-thumb:active { @apply bg-primary; }
+  ::-webkit-scrollbar-button { display: none; }
+
+  /* Hide number spinners */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { appearance: textfield; }
+
+  label.required::after { content: "*"; @apply relative left-[5px] text-danger; }
+}
+
+@layer components {
+  /* ---------- layout ---------- */
+  .section { @apply px-6 py-12; }
+  .box {
+    @apply block rounded-md bg-white p-5 text-[#4a4a4a];
+    box-shadow: 0 0.5em 1em -0.125em rgb(10 10 10 / 0.1), 0 0 0 1px rgb(10 10 10 / 0.02);
+  }
+  .box:not(:last-child) { @apply mb-6; }
+  .title { @apply text-[2rem] font-semibold leading-tight text-[#363636]; }
+  .subtitle { @apply text-xl font-normal leading-tight text-[#4a4a4a]; }
+  .title:not(:last-child), .subtitle:not(:last-child) { @apply mb-6; }
+  .field_with_errors { @apply flex grow; }
+  .field_with_errors label { @apply mb-2; }
+
+  /* ---------- text and background helpers ---------- */
+  .has-text-primary { @apply text-primary; }
+  .has-text-grey { @apply text-[#7a7a7a]; }
+  .has-text-dark { @apply text-[#363636]; }
+  .has-text-info { @apply text-[#3e8ed0]; }
+  .has-text-danger { @apply text-danger; }
+  .has-text-danger-dark { @apply text-[#cc0f35]; }
+  .has-background-light { @apply bg-[#f5f5f5]; }
+  .has-background-danger-light { @apply bg-[#feecf0]; }
+
+  /* ---------- icons ---------- */
+  .icon { @apply inline-flex h-6 w-6 items-center justify-center; }
+  .icon.is-small { @apply h-4 w-4; }
+  .icon-text { @apply inline-flex flex-wrap items-center align-top leading-6; }
+  .icon-text .icon:not(:last-child) { @apply mr-1; }
+
+  /* ---------- buttons ---------- */
+  .button {
+    @apply inline-flex h-10 cursor-pointer select-none items-center justify-center whitespace-nowrap rounded border border-[#dbdbdb] bg-white px-4 py-[calc(0.5em-1px)] text-center text-base leading-normal text-[#363636] no-underline transition-colors;
+  }
+  .button:hover { @apply border-[#b5b5b5] text-[#363636]; }
+  .button:focus-visible { @apply outline-none ring-2 ring-primary/25; }
+  .button .icon:first-child:not(:last-child) { @apply -ml-1 mr-1; }
+  .button.is-small { @apply h-8 rounded-sm px-3 text-xs; }
+  .button.is-rounded { @apply rounded-full; }
+  .buttons { @apply flex flex-wrap items-center gap-2; }
+
+  .button.is-primary, .button.is-link { @apply border-transparent bg-primary text-white; }
+  .button.is-primary:hover, .button.is-link:hover { @apply bg-primary-dark text-white; }
+  .button.is-primary.is-outlined { @apply border-primary bg-transparent text-primary; }
+  .button.is-primary.is-outlined:hover { @apply bg-primary text-white; }
+  .button.is-primary.is-inverted { @apply bg-white text-primary; }
+  .button.is-primary.is-inverted:hover { @apply bg-[#f2f2f2] text-primary; }
+  .button.is-link.is-light { @apply bg-primary-light text-primary-darker; }
+
+  .button.is-danger { @apply border-transparent bg-danger text-white; }
+  .button.is-danger:hover { @apply bg-[#f03a5f] text-white; }
+  .button.is-danger.is-outlined { @apply border-danger bg-transparent text-danger; }
+  .button.is-danger.is-outlined:hover { @apply bg-danger text-white; }
+  .button.is-danger.is-light { @apply bg-[#feecf0] text-[#cc0f35]; }
+  .button.is-danger.is-light:hover { @apply bg-[#fde0e6] text-[#cc0f35]; }
+
+  /* the round "x" close button */
+  .delete {
+    @apply relative inline-block h-5 w-5 shrink-0 cursor-pointer rounded-full border-0 bg-black/20 align-top outline-none;
+  }
+  .delete::before, .delete::after {
+    content: ""; @apply absolute left-1/2 top-1/2 block bg-white;
+    transform: translateX(-50%) translateY(-50%) rotate(45deg);
+  }
+  .delete::before { @apply h-0.5 w-1/2; }
+  .delete::after { @apply h-1/2 w-0.5; }
+  .delete:hover { @apply bg-black/30; }
+
+  /* ---------- forms ---------- */
+  .field:not(:last-child) { @apply mb-3; }
+  .field.is-grouped { @apply flex justify-start; }
+  .field.is-grouped > .control { @apply shrink-0; }
+  .control { @apply relative text-left text-base; }
+  .label { @apply mb-2 block text-base font-bold text-[#363636]; }
+  .help { @apply mt-1 block text-xs; }
+  .help.is-danger { @apply text-danger; }
+
+  .input, .textarea {
+    @apply w-full max-w-full rounded border border-[#dbdbdb] bg-white text-base text-[#363636];
+    box-shadow: inset 0 0.0625em 0.125em rgb(10 10 10 / 0.05);
+  }
+  .input { @apply h-10 px-[calc(0.75em-1px)] py-[calc(0.5em-1px)]; }
+  .textarea { @apply block min-h-[8em] resize-y p-[calc(0.75em-1px)]; }
+  .input:hover, .textarea:hover { @apply border-[#b5b5b5]; }
+  .input:focus, .textarea:focus { @apply border-primary outline-none ring-2 ring-primary/25; }
+  .input:disabled { @apply cursor-not-allowed bg-[#f5f5f5] text-[#7a7a7a] shadow-none; }
+  .input.is-rounded { @apply rounded-full px-4; }
+  .textarea.is-danger { @apply border-danger; }
+  .control.has-icons-left .input { @apply pl-10; }
+  /* Decorative icons inside inputs. Only within .has-icons-*, like Bulma: the password
+     field's eye icon is an .icon.is-right without it, and must stay clickable. */
+  .control.has-icons-left .icon.is-left,
+  .control.has-icons-right .icon.is-right { @apply pointer-events-none absolute top-0 z-[4] h-10 w-10 text-[#dbdbdb]; }
+  .control.has-icons-left .icon.is-left { @apply left-0; }
+  .control.has-icons-right .icon.is-right { @apply right-0; }
+  .control.has-icons-left .input:focus ~ .icon { @apply text-[#4a4a4a]; }
+
+  /* file upload */
+  .file { @apply relative flex items-stretch justify-start; }
+  .file-label { @apply relative flex cursor-pointer items-stretch justify-start overflow-hidden; }
+  .file-input { @apply absolute left-0 top-0 h-full w-full opacity-0 outline-none; }
+  .file-cta, .file-name {
+    @apply relative inline-flex h-10 items-center whitespace-nowrap rounded border border-[#dbdbdb] px-4 text-base;
+  }
+  .file-cta { @apply bg-[#f5f5f5] text-[#4a4a4a]; }
+  .file-label:hover .file-cta { @apply bg-[#eeeeee] text-[#363636]; }
+  .file.has-name .file-cta { @apply rounded-r-none; }
+  .file-name { @apply max-w-[16em] overflow-hidden text-ellipsis rounded-l-none border-l-0 text-left; }
+  .file-icon { @apply mr-2 flex h-4 w-4 items-center justify-center; }
+
+  /* ---------- tags and notifications ---------- */
+  .tag { @apply inline-flex h-6 items-center justify-center whitespace-nowrap rounded bg-[#f5f5f5] px-2 text-xs leading-normal text-[#4a4a4a]; }
+  .tag.is-warning.is-light { @apply bg-[#fffaeb] text-[#946c00]; }
+  .tag.is-success.is-light { @apply bg-[#effaf5] text-[#257953]; }
+  .tag.is-danger.is-light { @apply bg-[#feecf0] text-[#cc0f35]; }
+
+  .notification { @apply relative rounded bg-[#f5f5f5] py-5 pl-6 pr-10; }
+  .notification > .delete { @apply absolute right-2 top-2; }
+  .notification.is-success.is-light { @apply bg-[#effaf5] text-[#257953]; }
+  .notification.is-info.is-light { @apply bg-[#eff5fb] text-[#296fa8]; }
+  .notification.is-danger.is-light { @apply bg-[#feecf0] text-[#cc0f35]; }
+  .notification.is-warning.is-light { @apply bg-[#fffaeb] text-[#946c00]; }
+
+  /* ---------- modal ---------- */
+  .modal { @apply fixed inset-0 z-40 hidden flex-col items-center justify-center overflow-hidden; }
+  .modal.is-active { @apply flex; }
+  .modal-background { @apply absolute inset-0 bg-[#0a0a0a]/[.86]; }
+  .modal-card { @apply relative mx-5 flex max-h-[calc(100vh-40px)] w-full max-w-[640px] flex-col overflow-hidden; }
+  .modal-card-head { @apply flex shrink-0 items-center justify-start rounded-t-md border-b border-[#dbdbdb] bg-[#f5f5f5] p-5; }
+  .modal-card-title { @apply m-0 shrink grow text-2xl leading-none text-[#363636]; }
+  .modal-card-body { @apply shrink grow overflow-auto rounded-b-md bg-white p-5; }
+
+  /* ---------- tabs ---------- */
+  .tabs { @apply flex items-stretch justify-between overflow-x-auto overflow-y-hidden whitespace-nowrap text-base; }
+  .tabs:not(:last-child) { @apply mb-6; }
+  .tabs ul { @apply flex shrink-0 grow items-center justify-start border-b border-[#dbdbdb]; }
+  .tabs li { @apply block; }
+  .tabs a { @apply -mb-px flex cursor-pointer items-center justify-center border-b border-[#dbdbdb] px-4 py-2 align-top text-[#4a4a4a]; }
+  .tabs a:hover { @apply border-[#363636] text-[#363636]; }
+  .tabs li.is-active a { @apply border-primary text-primary; }
+  .tabs.is-fullwidth li { @apply shrink-0 grow; }
+
+  /* ---------- side panel ---------- */
+  .panel {
+    @apply rounded-md text-base;
+    box-shadow: 0 0.5em 1em -0.125em rgb(10 10 10 / 0.1), 0 0 0 1px rgb(10 10 10 / 0.02);
+  }
+  .panel-heading { @apply rounded-t-md bg-primary px-4 py-3 text-xl font-bold leading-tight text-white; }
+  .panel-block { @apply flex items-center justify-start border-b border-[#ededed] px-3 py-2 text-[#363636]; }
+  .panel-block:last-child { @apply rounded-b-md border-b-0; }
+  a.panel-block:hover { @apply bg-[#f5f5f5]; }
+  .panel-block.is-active { @apply border-l-2 border-l-primary; }
+  .panel-icon { @apply mr-3 inline-block h-4 w-4 text-center align-top leading-4 text-[#7a7a7a]; }
+  .panel-block.is-active .panel-icon { @apply text-primary; }
+
+  /* ---------- dropdown ---------- */
+  .dropdown { @apply relative inline-flex align-top; }
+  .dropdown-menu { @apply absolute left-0 top-full z-20 hidden min-w-[12rem] pt-1; }
+  .dropdown.is-active .dropdown-menu,
+  .dropdown.is-hoverable:hover .dropdown-menu { @apply block; }
+  .dropdown-content {
+    @apply rounded bg-white py-2;
+    box-shadow: 0 0.5em 1em -0.125em rgb(10 10 10 / 0.1), 0 0 0 1px rgb(10 10 10 / 0.02);
+  }
+  .dropdown-item { @apply relative block px-4 py-1.5 text-sm leading-normal text-[#4a4a4a]; }
+  a.dropdown-item { @apply w-full whitespace-nowrap pr-12 text-left; }
+  a.dropdown-item:hover { @apply bg-[#f5f5f5] text-[#0a0a0a]; }
+  .dropdown-item.is-active, a.dropdown-item.is-active:hover { @apply bg-primary text-white; }
+
+  /* ---------- navbar (burger below 1024px) ---------- */
+  .navbar { @apply relative z-30 min-h-[3.25rem] bg-white; }
+  .navbar.is-spaced { @apply px-8 py-4; }
+  .navbar-brand { @apply flex min-h-[3.25rem] shrink-0 items-stretch; }
+  .navbar-item { @apply relative flex shrink-0 grow-0 items-center px-3 py-2 leading-normal text-[#4a4a4a]; }
+  .navbar-burger { @apply relative ml-auto block h-[3.25rem] w-[3.25rem] cursor-pointer text-[#4a4a4a]; }
+  .navbar-burger span { @apply absolute left-[calc(50%-8px)] block h-px w-4 bg-current transition-transform; }
+  .navbar-burger span:nth-child(1) { top: calc(50% - 6px); }
+  .navbar-burger span:nth-child(2) { top: calc(50% - 1px); }
+  .navbar-burger span:nth-child(3) { top: calc(50% + 4px); }
+  .navbar-burger.is-active span:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  .navbar-burger.is-active span:nth-child(2) { opacity: 0; }
+  .navbar-burger.is-active span:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  .navbar-menu { @apply hidden; }
+  .navbar-menu.is-active { @apply block bg-white py-2 shadow-md; }
+  @media (min-width: 1024px) {
+    .navbar { @apply flex items-stretch; }
+    .navbar-burger { @apply hidden; }
+    .navbar-menu, .navbar-menu.is-active { @apply flex shrink-0 grow items-stretch bg-transparent p-0 shadow-none; }
+    .navbar-start { @apply mr-auto flex items-stretch justify-start; }
+    .navbar-end { @apply ml-auto flex items-stretch justify-end; }
+  }
+}
