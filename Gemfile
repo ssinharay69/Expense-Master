@@ -16,7 +16,7 @@ gem 'pg', '~> 1.1'
 gem 'prawn', '~> 2.4'
 gem 'prawn-table', '~> 0.2.2'
 gem 'puma', '~> 6.4'
-gem 'rails', '~> 7.1.5'
+gem 'rails', '~> 7.2.3'
 gem 'ros-apartment', require: 'apartment'
 gem 'rubocop', require: false
 gem 'sass-rails', '>= 6'

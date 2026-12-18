@@ -15,7 +15,7 @@ class Expense < ApplicationRecord
   validate :valid_attachment_content_type, if: :attachment_attached?
   validate :valid_reason, if: -> { status == 'rejected' }, on: :update
 
-  enum status: { pending: 0, approved: 1, rejected: 2 }
+  enum :status, { pending: 0, approved: 1, rejected: 2 }
 
   before_validation :extract_month_and_year_from_date, if: :date_present_and_valid?
 
