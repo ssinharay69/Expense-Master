@@ -111,18 +111,24 @@ Wallet.destroy_all
 #   end
 # end
 
-5.times do
-  organization = FactoryBot.create(:organization)
-  
+# Fixed logins, so you can sign in after every reseed without reading the output.
+# Everything else is random (Faker).
+DEMO_ORGANIZATION = { name: 'Demo Company', subdomain: 'demo', email: 'org@demo.com' }.freeze
+DEMO_ADMIN = { first_name: 'Demo', last_name: 'Admin', email: 'admin@demo.com' }.freeze
+DEMO_STAFF = { first_name: 'Demo', last_name: 'Staff', email: 'staff@demo.com' }.freeze
 
-  # Create admin users
-  2.times do
-    FactoryBot.create(:user, organization: organization, is_admin?: true)
+5.times do |index|
+  demo = index.zero?
+  organization = FactoryBot.create(:organization, **(demo ? DEMO_ORGANIZATION : {}))
+
+  # Create admin users (the demo org's first admin gets the fixed login)
+  2.times do |i|
+    FactoryBot.create(:user, organization: organization, is_admin?: true, **(demo && i.zero? ? DEMO_ADMIN : {}))
   end
 
-  # Create regular users
-  3.times do
-    FactoryBot.create(:user, organization: organization)
+  # Create regular users (the demo org's first staff member gets the fixed login)
+  3.times do |i|
+    FactoryBot.create(:user, organization: organization, **(demo && i.zero? ? DEMO_STAFF : {}))
   end
 
   # Everything below belongs to this organisation, so it goes into its own schema.
@@ -155,13 +161,7 @@ Wallet.destroy_all
 end
 
 
-
-Organization.all.sample(2).each do |organization|
-  puts "Organization: #{organization.name}"
-  staff_member = organization.users.where(is_admin?: false).sample
-  puts "A sample staff member: #{staff_member.email}" if staff_member
-  admin_user = organization.users.where(is_admin?: true).sample
-  puts "A sample admin user: #{admin_user.email}" if admin_user
-end
-
+puts 'Fixed logins (organization: Demo Company)'
+puts "  Admin: #{DEMO_ADMIN[:email]}"
+puts "  Staff: #{DEMO_STAFF[:email]}"
 puts "Password for all the users is: #{PASSWORD}"
