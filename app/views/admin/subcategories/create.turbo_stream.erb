@@ -1,0 +1,3 @@
+<%= turbo_stream.append dom_id(@category, :subcategories), partial: "subcategory", locals: { subcategory: @subcategory } %>
+<%= turbo_stream.update dom_id(@category, :new_subcategory), "" %>
+<%= turbo_stream.replace dom_id(@category, :toggle), partial: "admin/categories/toggle", locals: { category: @category } %>

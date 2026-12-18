@@ -1,16 +1,16 @@
 <%= form_with(model: @expense, url: expenses_path, class: "expense-form flex flex-col", id: "new_expense_form", multipart: true) do |form| %>
-  <div class="flex flex-row w-full justify-between gap-16">
+  <div class="flex flex-row w-full justify-between gap-16" data-controller="subcategory-select" data-subcategory-select-selected-value="<%= @expense.subcategory_id %>">
     <div class="field flex-grow">
       <%= form.label :category_id, "Select Category", class: "label required" %>
       <div class="control">
-        <%= form.select :category_id, options_for_select(Category.all.collect { |c| [c.name, c.id] }, nil), { include_blank: "Select Category" }, class: "input", id: "category_select" %>
+        <%= form.select :category_id, options_for_select(Category.all.collect { |c| [c.name, c.id] }, @expense.category_id), { include_blank: "Select Category" }, class: "input", id: "category_select", data: { subcategory_select_target: "category", action: "subcategory-select#load" } %>
         <%= render "shared/form_error_message", object: @expense, field: :category %>
       </div>
     </div>
     <div class="field flex-grow">
       <%= form.label :subcategory_id, "Select Subcategory", class: "label" %>
       <div class="control">
-        <%= form.select :subcategory_id, options_for_select([], nil), { include_blank: "Select Sub-category" }, class: "input", id: "subcategory_select", disabled: true %>
+        <%= form.select :subcategory_id, options_for_select([], nil), { include_blank: "Select Sub-category" }, class: "input", id: "subcategory_select", disabled: true, data: { subcategory_select_target: "subcategory" } %>
         <%= render "shared/form_error_message", object: @expense, field: :subcategory %>
       </div>
     </div>
@@ -42,11 +42,11 @@
   <div class="flex items-center justify-between">
     <div class="field">
       <div class="control">
-        <div id="attachment-input" class="file has-name flex flex-col">
+        <div id="attachment-input" class="file has-name flex flex-col" data-controller="file-input">
           <%= form.label :attachment, "Invoice/Bill", class: "label" %>
           <div class="flex ">
             <label class="file-label">
-              <%= form.file_field :attachment, class: "file-input", accept: ".pdf,.doc,.docx,.jpg,.jpeg,.png", name: "expense[attachment]" %>
+              <%= form.file_field :attachment, class: "file-input", accept: ".pdf,.doc,.docx,.jpg,.jpeg,.png", name: "expense[attachment]", data: { file_input_target: "input", action: "file-input#update" } %>
               <span class="file-cta">
                 <span class="file-icon">
                   <i class="fas fa-upload"></i>
@@ -57,10 +57,8 @@
               </span>
             </label>
             <span class="file-name flex gap-5 justify-evenly">
-              <span>
-                No file chosen
-              </span>
-              <span id="remove_file-button" class="icon cursor-pointer">
+              <span data-file-input-target="name">No file chosen</span>
+              <span id="remove_file-button" class="icon cursor-pointer" data-file-input-target="clear" data-action="click->file-input#clear">
                 <i class="fa-solid fa-xmark"></i>
               </span>
             </span>
@@ -83,4 +81,4 @@
   </div>
 </div>
 <% end %>
-<%= javascript_pack_tag 'users/expenses/form' %>
+

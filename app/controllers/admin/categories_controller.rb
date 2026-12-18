@@ -2,6 +2,13 @@
 
 module Admin
   # Controller for managing categories in the admin panel.
+  #
+  # Hotwire flow (replaces the old remote: true + .js.erb responses):
+  # - create/update/destroy answer with a Turbo Stream (*.turbo_stream.erb), which
+  #   tells the browser which DOM ids to prepend/replace/remove.
+  # - edit renders an HTML page whose turbo-frame matches the category header,
+  #   so Turbo swaps only that header for the edit form.
+  # - Failed saves return 422 so Turbo knows to show the re-rendered form.
   class CategoriesController < ApplicationController
     before_action :authenticate_admin
     before_action :set_categories, only: [:index]
@@ -15,33 +22,37 @@ module Admin
 
     def create
       @category = Category.new(category_params)
-      respond_to do |format|
-        if @category.save
-          handle_valid_category(format)
-        else
-          handle_invalid_category(format)
+      if @category.save
+        send_flash(Current.user, { success: 'Category successfully created.' })
+        respond_to do |format|
+          format.turbo_stream
+          format.html { redirect_to admin_categories_path, status: :see_other }
         end
+      else
+        render_invalid(:error_create)
       end
     end
 
-    def edit
-      respond_to(&:js)
-    end
+    def edit; end
 
     def update
-      respond_to do |format|
-        if @category.update(category_params)
-          handle_valid_update(format)
-        else
-          handle_invalid_update(format)
+      if @category.update(category_params)
+        send_flash(Current.user, { success: 'Category updated successfully.' })
+        respond_to do |format|
+          format.turbo_stream
+          format.html { redirect_to admin_categories_path, status: :see_other }
         end
+      else
+        render :edit, status: :unprocessable_entity
       end
     end
 
     def destroy
-      flash = { danger: 'Category destroyed successfully.' }
-      send_flash(Current.user, flash) if @category.destroy
-      respond_to(&:js)
+      send_flash(Current.user, { danger: 'Category destroyed successfully.' }) if @category.destroy
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to admin_categories_path, status: :see_other }
+      end
     end
 
     private
@@ -58,30 +69,14 @@ module Admin
       @categories = Category.order(created_at: :desc).includes(:subcategories)
     end
 
-    def handle_valid_category(format)
-      flash = { success: 'Category successfully created.' }
-      send_flash(Current.user, flash)
-      format.html { redirect_to admin_categories_path }
-      format.js
-    end
-
-    def handle_invalid_category(format)
-      format.html { render :index }
-      format.js { render :error_create } # look into this later
-    end
-
-    def handle_valid_update(format)
-      flash = { success: 'Category updated successfully.' }
-      send_flash(Current.user, flash)
-      format.html { redirect_to admin_categories_path }
-      format.js
-    end
-
-    def handle_invalid_update(format)
-      flash = { danger: 'Failed to update category.' }
-      send_flash(Current.user, flash)
-      format.html { render :index }
-      format.js { render :error_update } # look into this later
+    def render_invalid(stream_template)
+      respond_to do |format|
+        format.turbo_stream { render stream_template, status: :unprocessable_entity }
+        format.html do
+          set_categories
+          render :index, status: :unprocessable_entity
+        end
+      end
     end
   end
 end

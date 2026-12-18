@@ -1,4 +1,4 @@
-<%= form_with(model: @user, url: admin_create_user_path, local: false, id: "invite_user-form", class: "flex w-full items-end gap-10", method: :post) do |form| %>
+<%= form_with(model: @user, url: admin_create_user_path, id: "invite_user-form", class: "flex w-full items-end gap-10", method: :post) do |form| %>
   <div class="field flex-grow">
     <%= form.label :email, "Enter the Email:" , class: "label" %>
     <div class="control w-3/4 flex gap-10">

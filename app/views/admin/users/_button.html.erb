@@ -1,1 +1,1 @@
-<%= link_to "Add User", admin_new_user_path, id:"form_toggle-button", class: "button is-primary font-bold border-2 is-outlined w-fit", remote: true %>
+<%= link_to "Add User", admin_new_user_path, id: "form_toggle-button", class: "button is-primary font-bold border-2 is-outlined w-fit", data: { turbo_frame: "add_user_form" } %>

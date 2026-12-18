@@ -12,7 +12,7 @@ class OrganizationsController < ApplicationController
       redirect_to login_path
     else
       flash.now[:danger] = 'error'
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 

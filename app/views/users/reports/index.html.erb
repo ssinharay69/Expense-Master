@@ -1,22 +1,21 @@
-<section class="flex flex-col h-full overflow-hidden gap-5">
+<section class="flex flex-col h-full overflow-hidden gap-5" data-controller="tabs" data-tabs-active-class="is-active">
   <h2 class="font-bold text-4xl">Report</h2>
   <div class="tabs text-lg is-fullwidth">
     <ul class="font-medium border-primary border-b-2">
-      <li class="is-active" data-target="yearly-tab">
+      <li class="is-active" data-tabs-target="tab" data-action="click->tabs#select" data-tabs-panel-param="yearly-tab">
         <a>Yearly Analysis</a>
       </li>
-      <li data-target="category-tab">
+      <li data-tabs-target="tab" data-action="click->tabs#select" data-tabs-panel-param="category-tab">
         <a>Category Analysis</a>
       </li>
     </ul>
   </div>
   <div class="flex flex-col p-2 h-full overflow-y-auto">
-    <div id="yearly-tab" class="tab-content is-active">
+    <div id="yearly-tab" class="tab-content" data-tabs-target="panel">
       <%= render "yearly_analysis" %>
     </div>
-    <div id="category-tab" class="tab-content">
+    <div id="category-tab" class="tab-content hidden" data-tabs-target="panel">
       <%= render "category_analysis" %>
     </div>
   </div>
 </section>
-<%= javascript_pack_tag "users/reports/index"%>

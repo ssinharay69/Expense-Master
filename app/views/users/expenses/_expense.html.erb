@@ -1,4 +1,4 @@
-<div id="expense-item-<%= expense.id %>" class="box flex flex-col gap-2" data-month="<%= expense.month %>" data-quarter="<%= (expense.month.to_f / 4).ceil %>" data-year="<%= expense.year %>" data-status="<%= expense.status %>">
+<div id="expense-item-<%= expense.id %>" class="box flex flex-col gap-2" data-list-filter-target="item" data-month="<%= expense.month %>" data-quarter="<%= ((expense.month - 1) / 3) + 1 %>" data-year="<%= expense.year %>" data-status="<%= expense.status %>">
   <div class="title m-0 flex items-center justify-between">
     <span class="flex items-center gap-2">
       <span class="text-2xl">Category:</span>
@@ -59,8 +59,9 @@
       </div>
       <div class="dropdown-menu" id="dropdown-menu" role="menu">
         <div class="dropdown-content">
-          <%= link_to "Approve", approved_admin_dashboard_path(expense), class: "dropdown-item", remote: true, method: :put %>
-          <%= link_to "Reject", reject_admin_dashboard_path(expense), class: "dropdown-item", remote: true, method: :get %>
+          <%= link_to "Approve", approved_admin_dashboard_path(expense), class: "dropdown-item", data: { turbo_method: :put } %>
+          <%# Loads the rejection form into the "rejection_modal" frame on the dashboard. %>
+          <%= link_to "Reject", reject_admin_dashboard_path(expense), class: "dropdown-item", data: { turbo_frame: "rejection_modal" } %>
         </div>
       </div>
     </div>
@@ -84,7 +85,3 @@
     </span>
   </div>
 </div>
-<% if expense.pending? %>
-  <div id="rejection-modal" data-expense="<%= expense.id %>">
-  </div>
-<% end %>

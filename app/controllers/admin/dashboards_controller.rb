@@ -13,29 +13,27 @@ module Admin
       @expenses = Expense.order(created_at: :desc).includes([:attachment_attachment])
     end
 
+    # PUT from the "Approve" link (data-turbo-method). Answers with approved.turbo_stream.erb.
     def approved
+      @expense.approved!
+      send_expense_status_update_notification(Current.user, @expense)
+      send_flash(Current.user, { success: 'Expense approved successfully.' })
       respond_to do |format|
-        if @expense.approved!
-          send_expense_status_update_notification(Current.user, @expense)
-          flash = { success: 'Expense approved successfully.' }
-          send_flash(Current.user, flash)
-          format.html { redirect_to admin_dashboards_path }
-          format.js
-        end
+        format.turbo_stream
+        format.html { redirect_to admin_dashboards_path, status: :see_other }
       end
     end
 
-    def reject
-      respond_to(&:js)
-    end
+    # GET from the "Reject" link, inside the "rejection_modal" frame.
+    def reject; end
 
+    # PUT from the rejection form inside the modal frame.
     def rejected
-      respond_to do |format|
-        if @expense.update(status: 'rejected', rejection_reason: params[:expense][:rejection_reason])
-          handel_valid_reason(format)
-        else
-          handel_invalid_reason(format)
-        end
+      if @expense.update(status: 'rejected', rejection_reason: params[:expense][:rejection_reason])
+        handle_valid_reason
+      else
+        # 422 tells Turbo the submit failed, so it shows the re-rendered form with errors.
+        render :reject, status: :unprocessable_entity
       end
     end
 
@@ -45,16 +43,13 @@ module Admin
       @expense = Expense.find(params[:id])
     end
 
-    def handel_valid_reason(format)
+    def handle_valid_reason
       send_expense_status_update_notification(Current.user, @expense)
-      flash = { danger: 'Expense rejected successfully' }
-      send_flash(Current.user, flash)
-      format.html { redirect_to admin_dashboards_path }
-      format.js
-    end
-
-    def handel_invalid_reason(format)
-      format.js { render :reject }
+      send_flash(Current.user, { danger: 'Expense rejected successfully' })
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to admin_dashboards_path, status: :see_other }
+      end
     end
   end
 end

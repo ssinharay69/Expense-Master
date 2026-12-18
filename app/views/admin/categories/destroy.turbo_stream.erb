@@ -1,0 +1,4 @@
+<%= turbo_stream.remove @category %>
+<% if Category.none? %>
+  <%= turbo_stream.append "category_list", partial: "shared/message", locals: { object: "Category" } %>
+<% end %>

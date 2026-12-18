@@ -1,7 +1,7 @@
 <section class="flash-container relative h-fit">
   <% flash.each do |type, message| %>
-    <div id="flash-message" class="container notification is-<%= type %> is-light fixed flex mx-auto h-fit z-50 w-1/2 right-1/2 transform translate-x-1/2 m-4">
-      <button class="delete" aria-label="close"></button>
+    <div id="flash-message" data-controller="flash" class="container notification is-<%= type %> is-light fixed flex mx-auto h-fit z-50 w-1/2 right-1/2 transform translate-x-1/2 m-4">
+      <button class="delete" aria-label="close" data-action="flash#close"></button>
       <div class="icon-text gap-2 notification-content">
         <span class="icon text-2xl">
           <% if type.to_s == "success" %>
@@ -19,4 +19,4 @@
     </div>
   <% end %>
 </section>
-<%= javascript_pack_tag 'shared/flashes' %>
+

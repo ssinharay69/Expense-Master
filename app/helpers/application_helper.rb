@@ -22,4 +22,9 @@ module ApplicationHelper
   def get_subcategory_name(id)
     Subcategory.find_by(id:)&.name
   end
+
+  # Side navbar link classes; the link for the current page is highlighted.
+  def side_nav_link_class(path)
+    current_page?(path) ? 'panel-block gap-5 is-active text-primary font-bold' : 'panel-block gap-5'
+  end
 end

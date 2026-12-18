@@ -22,10 +22,10 @@ RSpec.describe Admin::UsersController, type: :controller do
   end
 
   describe 'GET #new' do
-    it 'assigns a new user and renders the new.js.erb template' do
+    it 'assigns a new user and renders the form frame' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :new, format: :js, xhr: true
+      get :new
 
       expect(assigns(:user)).to be_a_new(User)
       expect(response).to render_template('admin/users/new')
@@ -50,25 +50,26 @@ RSpec.describe Admin::UsersController, type: :controller do
     end
 
     context 'with an invalid email' do
-      it 'renders the new.js.erb template' do
+      it 're-renders the form with 422' do
         allow(Current).to receive(:user).and_return(admin_user)
         allow(controller).to receive(:valid_email?).and_return(false)
 
-        post :create, params: { user: { email: '' } }, format: :js
+        post :create, params: { user: { email: '' } }
 
         expect(response).to render_template('admin/users/new')
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
 
   describe 'DELETE #destroy' do
-    it 'destroys the user, sends notification, and renders destroy.js.erb' do
+    it 'destroys the user, sends notification, and answers with a turbo stream' do
       allow(Current).to receive(:user).and_return(admin_user)
       allow(controller).to receive(:send_flash)
 
       user # create before counting
       expect do
-        delete :destroy, params: { id: user.id }, format: :js
+        delete :destroy, params: { id: user.id }, format: :turbo_stream
       end.to change(User, :count).by(-1)
       expect(controller).to have_received(:send_flash).once
       expect(response).to render_template('admin/users/destroy')

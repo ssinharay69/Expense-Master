@@ -44,10 +44,6 @@ services:
       # Bind mount: your project folder appears at /app inside the container.
       # Edit code in your editor and the running app sees it instantly. No rebuild needed.
       - .:/app
-      # The bind mount above would hide the node_modules installed in the image
-      # (and expose your old 2023 host copy instead). A named volume mounted on
-      # top keeps the container's own node_modules.
-      - node_modules:/app/node_modules
     # "&app_env" names this block so other services can reuse it with "*app_env".
     environment: &app_env
       # Read by config/database.yml. "db" is the service name above, which
@@ -77,7 +73,6 @@ services:
     command: bin/rails tailwindcss:watch
     volumes:
       - .:/app
-      - node_modules:/app/node_modules
     # The Tailwind task boots the whole Rails app first, and the Apartment
     # initializer queries the database during boot. So this container needs
     # the same database settings as web, and must also wait for db.
@@ -91,4 +86,3 @@ services:
 # Named volumes are created once and managed by Docker (`docker volume ls`).
 volumes:
   pgdata:
-  node_modules:

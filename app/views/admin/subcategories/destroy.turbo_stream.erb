@@ -1,0 +1,2 @@
+<%= turbo_stream.remove @subcategory %>
+<%= turbo_stream.replace dom_id(@category, :toggle), partial: "admin/categories/toggle", locals: { category: @category.reload } %>

@@ -1,5 +1,6 @@
 # Development image for Expense-Master.
-# Goal: run the app on Ruby 3.4.13 (plus Node 16 and Yarn 1 until Webpacker is gone)
+# Goal: run the app on Ruby 3.4.13. No Node needed: JavaScript is served
+# through importmap (see config/importmap.rb), straight from app/javascript.
 # without installing any of those old versions on your own machine.
 
 # ---------------------------------------------------------------------------
@@ -12,24 +13,10 @@
 FROM ruby:3.4.13-bookworm
 
 # ---------------------------------------------------------------------------
-# 2. Node 16 + Yarn 1 (Webpacker needs them to compile app/javascript)
-# ---------------------------------------------------------------------------
-# COPY --from=<image> copies files out of ANOTHER image. Instead of
-# installing Node with apt, we lift the ready-made binary out of the
-# official node:16 image (built on Debian 11; the binary runs fine on 12).
-COPY --from=node:16.20.2-bullseye /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:16.20.2-bullseye /usr/local/lib/node_modules /usr/local/lib/node_modules
-# RUN executes a shell command while BUILDING the image. Each RUN becomes a
-# cached layer.
-RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
- && npm install --global yarn@1.22.19 \
- && node --version && yarn --version
-
-# ---------------------------------------------------------------------------
-# 3. A non-root user
+# 2. A non-root user
 # ---------------------------------------------------------------------------
 # Your code folder is mounted into the container (see docker-compose.yml).
-# Files Rails writes there (log/, tmp/, public/packs) would be owned by
+# Files Rails writes there (log/, tmp/, app/assets/builds) would be owned by
 # root on your machine if the container ran as root. Using the same user
 # id as you (1000 on most Linux desktops; check with `id -u`) avoids that.
 ARG UID=1000
@@ -40,7 +27,7 @@ WORKDIR /app
 RUN chown app:app /app
 
 # ---------------------------------------------------------------------------
-# 4. Ruby gems
+# 3. Ruby gems
 # ---------------------------------------------------------------------------
 # Ruby 3.4 ships with Bundler 2.6, which reads the "BUNDLED WITH" line in
 # Gemfile.lock and switches to that version by itself.
@@ -51,15 +38,10 @@ RUN chown app:app /app
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 
-# ---------------------------------------------------------------------------
-# 5. JavaScript packages (same caching trick)
-# ---------------------------------------------------------------------------
-COPY --chown=app:app package.json yarn.lock ./
 USER app
-RUN yarn install --frozen-lockfile
 
 # ---------------------------------------------------------------------------
-# 6. The application code
+# 4. The application code
 # ---------------------------------------------------------------------------
 # In development docker-compose.yml mounts your folder over /app anyway,
 # but copying it makes the image work on its own too (e.g. for CI).
