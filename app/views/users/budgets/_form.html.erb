@@ -1,5 +1,5 @@
 <%= form_with(model: @budget, url: budgets_path, class: "budget-form flex flex-col", id: "new_budget_form", multipart: true, method: :post) do |form| %>
-  <div class="flex flex-row w-full justify-between gap-16">
+  <div class="flex flex-row w-full justify-between gap-16" data-controller="subcategory-select" data-subcategory-select-selected-value="<%= @budget.subcategory_id %>">
     <div class="field flex-grow">
       <%= form.label :category_id, "Select Category", class: "label required" %>
       <div class="control">
@@ -7,14 +7,15 @@
                options_for_select(Category.all.collect { |c| [c.name, c.id] }, @budget.category_id), 
                { include_blank: "Select Category" },
                class: "input",
-               id: "category_select" %>
+               id: "category_select",
+               data: { subcategory_select_target: "category", action: "subcategory-select#load" } %>
         <%= render "shared/form_error_message", object: @budget, field: :category %>
       </div>
     </div>
     <div class="field flex-grow">
       <%= form.label :subcategory_id, "Select Sub-category", class: "label" %>
       <div class="control">
-        <%= form.select :subcategory_id, options_for_select([], nil), { include_blank: "Select Sub-Category" }, class: "input", id: "subcategory_select", disabled: true %>
+        <%= form.select :subcategory_id, options_for_select([], nil), { include_blank: "Select Sub-Category" }, class: "input", id: "subcategory_select", disabled: true, data: { subcategory_select_target: "subcategory" } %>
         <%= render "shared/form_error_message", object: @budget, field: :subcategory %>
       </div>
     </div>
@@ -52,4 +53,4 @@
     </div>
   </div>
 <% end %>
-<%= javascript_pack_tag 'users/budgets/form' %>
+

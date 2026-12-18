@@ -16,35 +16,39 @@ Before you begin, ensure that you have the following software and tools installe
 - Ruby version: 3.4.13
 - Database: PostgreSQL
 - Rails version: 8.1.4
-- Yarn version: 1.22.19
-- Node version: v16.20.0
+- Docker (recommended): runs everything above for you
+- No Node or Yarn: JavaScript is served with importmap (Hotwire: Turbo + Stimulus)
 
 ## 2. Getting Started
 
 Follow these steps to get the application up and running:
 
+With Docker:
+
 ```sh
-# Enter into project Directory
-cd /Expense-Master
-
-# Install Ruby dependencies using Bundler
-bundle install
-
-# Install JavaScript dependencies using Yarn
-yarn install
-
-# Compile Webpacker assets
-bin/rails webpacker:compile
-
-# Precompile assets for production
-bin/rails assets:precompile
-
-# Set up the database
-bin/rails db:setup
-
-# Start the Rails server on port 3000
-bin/rails server -p 3000
+docker compose build        # first time, and after Gemfile changes
+docker compose up           # app on localhost:3000, Postgres on localhost:5433
+docker compose exec web bin/rails db:setup   # first time: create, load schema, seed
 ```
+
+Without Docker (Ruby 3.4.13 and PostgreSQL installed locally):
+
+```sh
+bundle install
+bin/rails db:setup
+bin/dev    # or: bin/rails server, plus bin/rails tailwindcss:watch in another terminal
+```
+
+### How the front end works
+
+- **Turbo Drive** turns link clicks and form submits into fetch requests and swaps the page body.
+- **Turbo Frames** (`turbo_frame_tag`) do inline edits: the category/sub-category edit forms,
+  the invite-user form and the reject-expense modal load into a frame without a full page.
+- **Turbo Streams** (`*.turbo_stream.erb`) answer create/update/delete with small DOM changes
+  (append, replace, remove). Failed saves return `422` so Turbo shows the form with errors.
+- **Stimulus** controllers in `app/javascript/controllers` hold the small bits of page JS
+  (password toggle, tabs, filters, dropdowns, accordion, file input, sub-category select).
+- **importmap** (`config/importmap.rb`) maps module names to files, so there is no bundler.
 
 ## 3. Usage
 

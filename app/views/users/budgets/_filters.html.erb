@@ -2,10 +2,10 @@
   <div class="field flex flex-col flex-grow h-full">
     <%= form.label :category_id, "Select Category", class: "label" %>
     <div class="control">
-      <div class="dropdown w-3/4 h-full">
-        <div class="dropdown-trigger w-full">
+      <div data-controller="dropdown" data-action="click@window->dropdown#hide" data-filter-key="categoryId" class="dropdown w-3/4 h-full">
+        <div class="dropdown-trigger w-full" data-action="click->dropdown#toggle">
           <div class="button is-primary flex w-full dropdown-button font-bold" aria-haspopup="true" aria-controls="category-dropdown">
-            <span class="flex-grow text-left" id="selected-category">All Category</span>
+            <span class="flex-grow text-left" id="selected-category" data-label>All Category</span>
             <span class="icon is-small">
               <i class="fas fa-angle-down" aria-hidden="true"></i>
             </span>
@@ -13,9 +13,9 @@
         </div>
         <div class="dropdown-menu w-full h-96" id="category-dropdown" role="menu">
           <div class="dropdown-content h-full overflow-auto">
-            <a href="#" class="dropdown-item is-active" data-value=""><%= "All Category" %></a>
+            <a href="#" data-action="list-filter#select" class="dropdown-item is-active" data-value=""><%= "All Category" %></a>
             <% Category.all.each do |category| %>
-              <a href="#" class="dropdown-item" data-value="<%= category.id %>"><%= category.name %></a>
+              <a href="#" data-action="list-filter#select" class="dropdown-item" data-value="<%= category.id %>"><%= category.name %></a>
             <% end %>
           </div>
         </div>
@@ -25,10 +25,10 @@
   <div class="field flex flex-col flex-grow">
     <%= form.label :month_id, "Select Month", class: "label" %>
     <div class="control">
-      <div class="dropdown w-3/4">
-        <div class="dropdown-trigger w-full">
+      <div data-controller="dropdown" data-action="click@window->dropdown#hide" data-filter-key="month" class="dropdown w-3/4">
+        <div class="dropdown-trigger w-full" data-action="click->dropdown#toggle">
           <div class="button is-primary dropdown-button flex w-full ml-auto font-bold" aria-haspopup="true" aria-controls="month-dropdown">
-            <span class="flex w-fit flex-grow text-left" id="selected-month">All Months</span>
+            <span class="flex w-fit flex-grow text-left" id="selected-month" data-label>All Months</span>
             <span class="icon is-small">
               <i class="fas fa-angle-down" aria-hidden="true"></i>
             </span>
@@ -36,9 +36,9 @@
         </div>
         <div class="dropdown-menu w-full" id="month-dropdown" role="menu">
           <div class="dropdown-content h-full overflow-y-auto">
-            <a href="#" class="dropdown-item is-active" data-value=""><%= "All Months" %></a>
+            <a href="#" data-action="list-filter#select" class="dropdown-item is-active" data-value=""><%= "All Months" %></a>
             <% Date::MONTHNAMES.drop(1).each_with_index do |month, index| %>
-              <a href="#" class="dropdown-item" data-value="<%= index + 1 %>"><%= month %></a>
+              <a href="#" data-action="list-filter#select" class="dropdown-item" data-value="<%= index + 1 %>"><%= month %></a>
             <% end %>
           </div>
         </div>
@@ -46,4 +46,4 @@
     </div>
   </div>
 <% end %>
-<%= javascript_pack_tag 'users/budgets/filters' %>
+

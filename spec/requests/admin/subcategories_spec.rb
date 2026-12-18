@@ -34,10 +34,10 @@ RSpec.describe Admin::SubcategoriesController, type: :controller do
   end
 
   describe 'GET #new' do
-    it 'assigns a new subcategory and renders the new.js.erb template' do
+    it 'assigns a new subcategory and renders the form frame' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :new, params: { category_id: category.id }, format: :js, xhr: true
+      get :new, params: { category_id: category.id }
 
       expect(assigns(:subcategory)).to be_a_new(Subcategory)
       expect(response).to render_template('admin/subcategories/new')
@@ -57,21 +57,22 @@ RSpec.describe Admin::SubcategoriesController, type: :controller do
     end
 
     context 'with invalid subcategory parameters' do
-      it 'renders the error_create.js.erb template' do
+      it 're-renders the new form with 422' do
         allow(Current).to receive(:user).and_return(admin_user)
 
-        post :create, params: { category_id: category.id, subcategory: { name: '' } }, format: :js
+        post :create, params: { category_id: category.id, subcategory: { name: '' } }
 
-        expect(response).to render_template('admin/subcategories/error_create')
+        expect(response).to render_template('admin/subcategories/new')
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
 
   describe 'GET #edit' do
-    it 'assigns the subcategory and renders the edit.js.erb template' do
+    it 'assigns the subcategory and renders the edit frame' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :edit, params: { category_id: category.id, id: subcategory.id }, format: :js, xhr: true
+      get :edit, params: { category_id: category.id, id: subcategory.id }
 
       expect(assigns(:subcategory)).to eq(subcategory)
       expect(response).to render_template('admin/subcategories/edit')
@@ -93,21 +94,22 @@ RSpec.describe Admin::SubcategoriesController, type: :controller do
     end
 
     context 'with invalid subcategory parameters' do
-      it 'renders the error_create.js.erb template' do
+      it 're-renders the edit form with 422' do
         allow(Current).to receive(:user).and_return(admin_user)
 
-        patch :update, params: { category_id: category.id, id: subcategory.id, subcategory: { name: '' } }, format: :js
+        patch :update, params: { category_id: category.id, id: subcategory.id, subcategory: { name: '' } }
 
-        expect(response).to render_template('admin/subcategories/error_create')
+        expect(response).to render_template('admin/subcategories/edit')
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
 
   describe 'DELETE #destroy' do
-    it 'destroys the subcategory and renders destroy.js.erb' do
+    it 'destroys the subcategory and answers with a turbo stream' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      delete :destroy, params: { category_id: category.id, id: subcategory.id }, format: :js
+      delete :destroy, params: { category_id: category.id, id: subcategory.id }, format: :turbo_stream
 
       expect(Subcategory.count).to eq(0)
       expect(response).to render_template('admin/subcategories/destroy')

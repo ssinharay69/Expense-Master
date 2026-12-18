@@ -1,44 +1,28 @@
-<section class="flex flex-col h-full overflow-hidden gap-5">
+<section class="flex flex-col h-full overflow-hidden gap-5" data-controller="tabs" data-tabs-active-class="is-active font-bold">
   <h2 class="font-bold text-4xl">Dashboard</h2>
   <%= render "shared/search_bar"%>
   <div class="tabs text-lg m-0">
     <ul class="font-medium border-primary border-b-2">
-      <li class="is-active font-bold" data-tab="pending-tab">
-        <%= link_to "Pending", "#", class: "tab-link " %>
-      </li>
-      <li data-tab="approved-tab">
-        <%= link_to "Approved", "#", class: "tab-link" %>
-      </li>
-      <li data-tab="rejected-tab">
-        <%= link_to "Rejected", "#", class: "tab-link" %>
-      </li>
+      <% [["Pending", "pending-tab"], ["Approved", "approved-tab"], ["Rejected", "rejected-tab"]].each_with_index do |(label, panel), index| %>
+        <li class="<%= 'is-active font-bold' if index.zero? %>" data-tabs-target="tab" data-action="click->tabs#select" data-tabs-panel-param="<%= panel %>">
+          <%= link_to label, "#", class: "tab-link" %>
+        </li>
+      <% end %>
     </ul>
   </div>
   <div class="flex flex-col p-2 h-full overflow-y-auto">
-    <div class="tab-content h-full" id="pending-tab">
-      <% @expenses.where(status: "pending").each do |expense| %>
-        <%= render "users/expenses/expense", expense: expense %>
-      <% end %>
-      <% if @expenses.where(status: "pending").empty? %>
-        <%= render "shared/message", object: "Pending Expenses" %>
-      <% end %>
-    </div>
-    <div class="tab-content hidden h-full" id="approved-tab">
-      <% @expenses.where(status: "approved").each do |expense| %>
-        <%= render "users/expenses/expense", expense: expense %>
-      <% end %>
-      <% if @expenses.where(status: "approved").empty? %>
-        <%= render "shared/message", object: "Approved Expenses" %>
-      <% end %>
-    </div>
-    <div class="tab-content hidden h-full" id="rejected-tab">
-      <% @expenses.where(status: "rejected").each do |expense| %>
-        <%= render "users/expenses/expense", expense: expense %>
-      <% end %>
-      <% if @expenses.where(status: "rejected").empty? %>
-        <%= render "shared/message", object: "Rejected Expenses" %>
-      <% end %>
-    </div>
+    <% %w[pending approved rejected].each do |status| %>
+      <div class="tab-content h-full <%= 'hidden' unless status == 'pending' %>" id="<%= status %>-tab" data-tabs-target="panel">
+        <% expenses = @expenses.where(status:) %>
+        <% expenses.each do |expense| %>
+          <%= render "users/expenses/expense", expense: expense %>
+        <% end %>
+        <% if expenses.empty? %>
+          <%= render "shared/message", object: "#{status.humanize} Expenses", id: "#{status}-message" %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </section>
-<%= javascript_pack_tag "admin/dashboards/index" %>
+<%# "Reject" links load the rejection form into this frame (see reject.html.erb). %>
+<%= turbo_frame_tag "rejection_modal" %>

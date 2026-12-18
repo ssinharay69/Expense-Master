@@ -1,4 +1,4 @@
-<%= form_with(model: @category, url: admin_category_path(@category), class: "flex flex-row flex-grow items-center gap-5", id: "edit_category-form", local: false) do |form| %>
+<%= form_with(model: @category, url: admin_category_path(@category), class: "flex flex-row flex-grow items-center gap-5", id: "edit_category-form") do |form| %>
   <div class="field flex my-auto">
     <div class="control">
       <%= form.text_field :name, class: "input", id: "category-input" %>
@@ -14,6 +14,7 @@
       <% end %>
     </div>
     <div class="control">
+      <%# Cancel reloads the index into this frame, which restores the header. %>
       <%= link_to admin_categories_path do %>
         <span class="icon text-2xl has-text-danger font-bold">
           <i class="fa-solid fa-xmark"></i>

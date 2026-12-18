@@ -41,7 +41,7 @@ module Users
 
     def handle_invalid_expense
       flash.now[:danger] = 'Expense could not be created.'
-      render :new
+      render :new, status: :unprocessable_entity
     end
 
     def process_valid_expense
@@ -60,7 +60,7 @@ module Users
         flash[:success] = 'Expense created successfully.'
         redirect_after_successful_save
       else
-        render :new
+        render :new, status: :unprocessable_entity
       end
     end
 

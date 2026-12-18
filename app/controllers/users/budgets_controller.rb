@@ -48,7 +48,7 @@ module Users
       end
       redirect_to budgets_path, success: 'Budget created successfully.' if saved
     rescue ActiveRecord::RecordInvalid
-      render :new
+      render :new, status: :unprocessable_entity
     end
 
     def valid_budget?
@@ -62,7 +62,7 @@ module Users
     def handle_invalid_budget
       flash.now[:danger] =
         @wallet.present? ? 'Please decrease the amount and try again.' : 'Please add some money to the wallet.'
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 end

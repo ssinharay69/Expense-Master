@@ -22,7 +22,9 @@ class SessionsController < ApplicationController
 
   def destroy
     log_out
-    redirect_to root_path, success: 'Logged out successfully'
+    # 303 See Other: Turbo sends this DELETE with fetch, and fetch only switches to GET
+    # for the redirect when the status is 303.
+    redirect_to root_path, success: 'Logged out successfully', status: :see_other
   end
 
   def forget_password; end
@@ -35,7 +37,7 @@ class SessionsController < ApplicationController
       redirect_to root_path
     else
       flash[:danger] = 'The email entered is Invalid'
-      render :forget_password
+      render :forget_password, status: :unprocessable_entity
     end
   end
 
@@ -44,10 +46,10 @@ class SessionsController < ApplicationController
   def update_password
     if update_user_password
       flash[:success] = 'Your password has been reset'
-      redirect_to login_path
+      redirect_to login_path, status: :see_other
     else
       flash.now[:danger] = 'An error has occurred'
-      render :change_password
+      render :change_password, status: :unprocessable_entity
     end
   end
 
@@ -82,7 +84,7 @@ class SessionsController < ApplicationController
 
   def handle_failed_login(message)
     flash.now[:danger] = message
-    render :new
+    render :new, status: :unprocessable_entity
   end
 
   def log_in(user)

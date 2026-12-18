@@ -1,0 +1,3 @@
+<%= turbo_stream.remove "list-message" %>
+<%= turbo_stream.prepend "category_list", @category %>
+<%= turbo_stream.update "category_form-container", partial: "form", locals: { category: Category.new } %>

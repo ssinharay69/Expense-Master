@@ -1,5 +1,3 @@
-// Load all the channels within this directory and all subdirectories.
-// Channel files must be named *_channel.js.
-
-const channels = require.context('.', true, /_channel\.js$/)
-channels.keys().forEach(channels)
+// Every channel file has to be imported explicitly (importmap has no require.context).
+import "channels/flashes_channel"
+import "channels/notification_channel"

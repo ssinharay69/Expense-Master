@@ -1,0 +1,4 @@
+<%# Rendered into the dashboard's "rejection_modal" frame. Turbo swaps in only this frame. %>
+<%= turbo_frame_tag "rejection_modal" do %>
+  <%= render "modal", expense: @expense %>
+<% end %>

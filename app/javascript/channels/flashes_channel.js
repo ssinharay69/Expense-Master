@@ -1,16 +1,8 @@
-import consumer from "./consumer";
+import consumer from "channels/consumer"
 
+// The server broadcasts rendered shared/_flashes HTML for this user.
 consumer.subscriptions.create("FlashesChannel", {
-    connected() {
-        // Called when the subscription is ready for use on the server
-    },
-
-    disconnected() {
-        // Called when the subscription has been terminated by the server
-    },
-
-    received(data) {
-        const flashesContainer = $("#flashes-container");
-        flashesContainer.append(data);
-    },
-});
+  received(html) {
+    document.getElementById("flashes-container")?.insertAdjacentHTML("beforeend", html)
+  },
+})

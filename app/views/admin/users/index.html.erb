@@ -5,8 +5,8 @@
       <%= render "button" %>
     </div>
   </span>
-  <div id="add_user_form-container">
-  </div>
+  <%# "Add User" loads the invite form into this frame (new.html.erb). %>
+  <%= turbo_frame_tag "add_user_form" %>
   <div class="flex flex-col p-2 h-full overflow-y-auto" id="users_list">
     <%= render @users %>
     <% if @users.length == 0 %>

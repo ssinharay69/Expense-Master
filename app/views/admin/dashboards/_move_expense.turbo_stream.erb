@@ -1,0 +1,7 @@
+<%# Moves a just-decided expense from the Pending tab to the Approved/Rejected tab. %>
+<%= turbo_stream.remove "expense-item-#{@expense.id}" %>
+<%= turbo_stream.remove "#{@expense.status}-message" %>
+<%= turbo_stream.append "#{@expense.status}-tab", partial: "users/expenses/expense", locals: { expense: @expense } %>
+<% unless Expense.pending.exists? %>
+  <%= turbo_stream.append "pending-tab", partial: "shared/message", locals: { object: "Pending Expenses", id: "pending-message" } %>
+<% end %>

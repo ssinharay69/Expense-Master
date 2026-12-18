@@ -38,10 +38,10 @@ RSpec.describe Admin::DashboardsController, type: :controller do
   end
 
   describe 'GET #reject' do
-    it 'renders the reject.js.erb template' do
+    it 'renders the rejection form frame' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :reject, params: { id: expense.id }, format: :js, xhr: true
+      get :reject, params: { id: expense.id }
 
       expect(response).to render_template('admin/dashboards/reject')
     end
@@ -64,12 +64,13 @@ RSpec.describe Admin::DashboardsController, type: :controller do
     end
 
     context 'with invalid rejection reason' do
-      it 'renders the reject.js.erb template' do
+      it 're-renders the rejection form with 422' do
         allow(Current).to receive(:user).and_return(admin_user)
 
-        patch :rejected, params: { id: expense.id, expense: { rejection_reason: '' } }, format: :js
+        patch :rejected, params: { id: expense.id, expense: { rejection_reason: '' } }
 
         expect(response).to render_template('admin/dashboards/reject')
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end

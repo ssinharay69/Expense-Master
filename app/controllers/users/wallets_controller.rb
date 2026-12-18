@@ -32,7 +32,7 @@ module Users
 
     def handle_failed_wallet_creation
       flash.now[:danger] = 'Wallet could not be created.'
-      render :new
+      render :new, status: :unprocessable_entity
     end
   end
 end

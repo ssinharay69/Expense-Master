@@ -1,0 +1,4 @@
+<%# Only the matching frame is used by Turbo: it replaces the category header in place. %>
+<%= turbo_frame_tag dom_id(@category, :header), class: "flex flex-row items-center gap-5 flex-grow" do %>
+  <%= render "edit_category-form", category: @category %>
+<% end %>

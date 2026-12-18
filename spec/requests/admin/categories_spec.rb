@@ -42,10 +42,10 @@ RSpec.describe Admin::CategoriesController, type: :controller do
   end
 
   describe 'GET #edit' do
-    it 'renders the edit.js.erb template' do
+    it 'renders the edit frame' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      get :edit, params: { id: category.id }, format: :js, xhr: true
+      get :edit, params: { id: category.id }
 
       expect(response).to render_template('admin/categories/edit')
     end
@@ -65,21 +65,22 @@ RSpec.describe Admin::CategoriesController, type: :controller do
     end
 
     context 'with invalid category parameters' do
-      it 'renders the index template' do
+      it 're-renders the edit frame with 422' do
         allow(Current).to receive(:user).and_return(admin_user)
 
         patch :update, params: { id: category.id, category: { name: '' } }
 
-        expect(response).to render_template(:index)
+        expect(response).to render_template(:edit)
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
 
   describe 'DELETE #destroy' do
-    it 'destroys the category and renders destroy.js.erb' do
+    it 'destroys the category and answers with a turbo stream' do
       allow(Current).to receive(:user).and_return(admin_user)
 
-      delete :destroy, params: { id: category.id }, format: :js
+      delete :destroy, params: { id: category.id }, format: :turbo_stream
 
       expect(Category.count).to eq(0)
       expect(response).to render_template('admin/categories/destroy')

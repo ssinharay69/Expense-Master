@@ -1,19 +1,22 @@
-<div id="subcategory_<%= subcategory.id %>" class="flex flex-row items-center p-2">
-  <div id="subcategory-content" class="flex w-full">
-    <span class="font-medium text-lg">
-      <%= subcategory.name %>
-    </span>
-    <div class="flex flex-row items-center gap-5 ml-auto">
-      <%= link_to edit_admin_category_subcategory_path(subcategory.category, subcategory), remote: true do %>
-        <span class="icon text-xl font-medium text-primary">
-          <i class="fa-solid fa-pen"></i>
-        </span>
-      <% end %>
-      <%= link_to admin_category_subcategory_path(subcategory.category, subcategory), method: :delete, data: {confirm: "Are you sure ?"}, remote: true do %>
-        <span class="icon text-xl font-medium has-text-danger">
-          <i class="fa-solid fa-trash"></i>
-        </span>
-      <% end %>
+<div id="<%= dom_id(subcategory) %>" class="flex flex-row items-center p-2">
+  <%# Edit loads into this frame (edit.html.erb renders the same frame id). %>
+  <%= turbo_frame_tag dom_id(subcategory, :content), class: "flex w-full" do %>
+    <div id="subcategory-content" class="flex w-full">
+      <span class="font-medium text-lg">
+        <%= subcategory.name %>
+      </span>
+      <div class="flex flex-row items-center gap-5 ml-auto">
+        <%= link_to edit_admin_category_subcategory_path(subcategory.category, subcategory) do %>
+          <span class="icon text-xl font-medium text-primary">
+            <i class="fa-solid fa-pen"></i>
+          </span>
+        <% end %>
+        <%= link_to admin_category_subcategory_path(subcategory.category, subcategory), data: { turbo_method: :delete, turbo_confirm: "Are you sure ?" } do %>
+          <span class="icon text-xl font-medium has-text-danger">
+            <i class="fa-solid fa-trash"></i>
+          </span>
+        <% end %>
+      </div>
     </div>
-  </div>
+  <% end %>
 </div>

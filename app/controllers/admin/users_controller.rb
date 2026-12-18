@@ -12,31 +12,31 @@ module Admin
       @users = User.order(created_at: :desc).get_non_admin_users(Current.user[:organization_id])
     end
 
+    # Rendered into the "add_user_form" frame on the index page.
     def new
       @user = User.new
-      respond_to(&:js)
     end
 
     def create
-      respond_to do |format|
-        if valid_email?
-          @user = User.create_user(@user)
-          handle_successful_invitation(format) if invitation_sent_successfully?
-        else
-          handle_failed_invitation(format)
-        end
+      if valid_email? && invitation_sent_successfully?
+        handle_successful_invitation
+      else
+        render :new, status: :unprocessable_entity
       end
     end
 
     def destroy
-      flash = { danger: "#{@user.email} has been removed!" }
-      send_flash(Current.user, flash) if @user.destroy
-      respond_to(&:js)
+      send_flash(Current.user, { danger: "#{@user.email} has been removed!" }) if @user.destroy
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to admin_users_path, status: :see_other }
+      end
     end
 
     private
 
     def invitation_sent_successfully?
+      @user = User.create_user(@user)
       @user.valid? && @user.save
     end
 
@@ -53,17 +53,13 @@ module Admin
       @user.errors[:email].empty? unless @user.valid?
     end
 
-    def handle_successful_invitation(format)
-      flash = { success: "Invitation sent to #{params[:user][:email]}!" }
-      send_flash(Current.user, flash)
-      format.html { redirect_to admin_users_path }
-      format.js
+    def handle_successful_invitation
+      send_flash(Current.user, { success: "Invitation sent to #{params[:user][:email]}!" })
       send_invitation_email
-    end
-
-    def handle_failed_invitation(format)
-      format.html { render :new }
-      format.js { render :new }
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to admin_users_path, status: :see_other }
+      end
     end
   end
 end

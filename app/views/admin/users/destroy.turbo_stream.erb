@@ -1,0 +1,4 @@
+<%= turbo_stream.remove @user %>
+<% if User.get_non_admin_users(Current.user[:organization_id]).none? %>
+  <%= turbo_stream.append "users_list", partial: "shared/message", locals: { object: "Users" } %>
+<% end %>

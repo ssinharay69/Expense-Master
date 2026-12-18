@@ -18,8 +18,9 @@ gem 'rails', '~> 8.1.0'
 gem 'ros-apartment', require: 'apartment'
 gem 'rubocop', require: false
 gem 'sass-rails', '>= 6'
-gem 'turbolinks', '~> 5'
-gem 'webpacker', '~> 5.0'
+gem 'importmap-rails'
+gem 'stimulus-rails'
+gem 'turbo-rails'
 gem 'whenever', require: false
 
 group :development, :test do

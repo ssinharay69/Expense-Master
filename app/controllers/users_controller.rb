@@ -19,7 +19,7 @@ class UsersController < ApplicationController
       elsif register_user
         handle_successful_registration(format)
       else
-        format.html { render :new }
+        format.html { render :new, status: :unprocessable_entity }
       end
     end
   end
@@ -48,13 +48,13 @@ class UsersController < ApplicationController
 
   def handle_invalid_invitation(format)
     flash[:alert] = 'Invalid or expired invitation link.'
-    format.html { redirect_to root_path }
+    format.html { redirect_to root_path, status: :see_other }
   end
 
   def handle_successful_registration(format)
     flash[:notice] = 'Registration completed successfully!'
     send_confirmation_email
-    format.html { redirect_to root_path }
+    format.html { redirect_to root_path, status: :see_other }
   end
 
   def find_user_by_token

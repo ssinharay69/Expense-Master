@@ -3,7 +3,7 @@
     <%= Current.user.organization.name %>
   </p>
   <% if Current.user[:is_admin?] %>
-    <%= link_to admin_dashboards_path, class: "panel-block gap-5" do %>
+    <%= link_to admin_dashboards_path, class: side_nav_link_class(admin_dashboards_path) do %>
       <span class="panel-icon">
         <i class="fa-solid fa-users fa-xl"></i>
       </span>
@@ -11,7 +11,7 @@
         Dashboard 
       </span>
     <% end %>
-    <%= link_to admin_users_path, class: "panel-block gap-5" do %>
+    <%= link_to admin_users_path, class: side_nav_link_class(admin_users_path) do %>
       <span class="panel-icon">
         <i class="fa-solid fa-user-gear fa-xl"></i>
       </span>
@@ -19,7 +19,7 @@
         User Management
       </span>
     <% end %>
-    <%= link_to admin_categories_path, class: "panel-block gap-5" do %>
+    <%= link_to admin_categories_path, class: side_nav_link_class(admin_categories_path) do %>
       <span class="panel-icon">
         <i class="fas fa-sitemap fa-xl"></i>
       </span>
@@ -28,7 +28,7 @@
       </span>
     <% end %>
   <% else %>
-    <%= link_to budgets_path, class: "panel-block gap-5" do %>
+    <%= link_to budgets_path, class: side_nav_link_class(budgets_path) do %>
       <span class="panel-icon">
         <i class="fa-solid fa-calculator fa-xl"></i>
       </span>
@@ -36,7 +36,7 @@
         Budget Planner 
       </span>
     <% end %>
-    <%= link_to expenses_path, class: "panel-block gap-5" do %>
+    <%= link_to expenses_path, class: side_nav_link_class(expenses_path) do %>
       <span class="panel-icon">
         <i class="fa-solid fa-dollar-sign fa-xl"></i>
       </span>
@@ -44,7 +44,7 @@
         Expense Tracker 
       </span>
     <% end %>
-    <%= link_to wallets_path, class: "panel-block gap-5" do %>
+    <%= link_to wallets_path, class: side_nav_link_class(wallets_path) do %>
       <span class="panel-icon">
         <i class="fa-solid fa-wallet fa-xl"></i>
       </span>
@@ -52,7 +52,7 @@
         Wallet 
       </span>
     <% end %>
-    <%= link_to reports_path, class: "panel-block gap-5" do %>
+    <%= link_to reports_path, class: side_nav_link_class(reports_path) do %>
       <span class="panel-icon">
         <i class="fa-solid fa-chart-column fa-xl"></i>
       </span>
@@ -62,4 +62,3 @@
     <% end %>
   <% end %>
 </nav>
-<%= javascript_pack_tag 'shared/side_navbar' %>
